@@ -1,0 +1,74 @@
+
+================================================================================
+Processing: audio6.wav
+================================================================================
+
+[  Conversion  ] Converting audio6.wav to MP3 format...
+[  Conversion  ] Successfully converted to: audio6.mp3
+
+[  Audio Info  ]
+Duration: 115.71 seconds
+Sample rate: 16000 Hz
+Number of chunks: 5
+
+[  Full Transcription  ]
+call (0.0 sec) has (0.5 sec) been (0.6 sec) forwarded (0.8 sec) to (1.3 sec) voicemail (1.4 sec) the (2.0 sec) person (2.2 sec) you're (2.5 sec) trying (2.7 sec) to (2.9 sec) reach (3.1 sec) hello (4.3 sec) yeah (5.6 sec) hi (5.9 sec) I'm (6.0 sec) Brenna (6.1 sec) hi (7.4 sec) Moses (7.5 sec) yeah (8.9 sec) I (9.7 sec) got (10.1 sec) your (10.3 sec) voicemail (10.5 sec) so (11.2 sec) returning (11.3 sec) a (11.9 sec) call (12.0 sec) back (12.2 sec) I (15.1 sec) didn't (15.2 sec) leave (15.4 sec) a (15.6 sec) voicemail (15.7 sec) it's (16.2 sec) not (16.3 sec) a (16.5 sec) message (16.6 sec) oh (18.0 sec) yeah (18.1 sec) I (18.8 sec) guess (18.9 sec) a (19.6 sec) message (19.8 sec) yes (20.8 sec) so (23.7 sec) yeah (24.6 sec) what (24.8 sec) are (25.0 sec) What (25.1 sec) happened? (25.3 sec) Well (26.9 sec) I (27.2 sec) had (27.3 sec) a (27.4 sec) vet (27.6 sec) emergency (27.7 sec) so (28.5 sec) I (28.8 sec) have (28.9 sec) no (29.1 sec) money (29.3 sec) right (29.6 sec) now. (29.8 sec) I (30.1 sec) couldn't (30.2 sec) even (30.6 sec) charge (30.7 sec) $30 (31.0 sec) a (31.5 sec) minute (32.0 sec) ago. (32.3 sec) Oh, (34.0 sec) is (34.5 sec) everything (34.7 sec) okay? (35.1 sec) Yeah, (37.4 sec) it (37.5 sec) will (37.6 sec) be. (37.9 sec) It (39.5 sec) will (39.6 sec) be? (39.8 sec) Yeah, (40.8 sec) it (41.1 sec) will (41.2 sec) be. (41.4 sec) Alright, (43.2 sec) we'll (43.9 sec) take (46.7 sec) care (46.9 sec) of (47.2 sec) that (47.3 sec) on (47.6 sec) Monday, (47.8 sec) sorry. (48.3 sec) Would (49.1 sec) that (49.2 sec) be (49.4 sec) okay? (49.7 sec) Yeah, (51.1 sec) we'll (51.3 sec) try (51.5 sec) on (51.8 sec) Monday. (52.0 sec) Okay. (53.6 sec) Just (55.2 sec) say (55.3 sec) the (55.5 sec) word (55.6 sec) to (55.8 sec) me, (56.0 sec) you (56.1 sec) know, (56.2 sec) because (56.5 sec) I (56.9 sec) should (57.0 sec) be (57.2 sec) notified (57.3 sec) so (58.1 sec) I (58.4 sec) can (58.5 sec) handle (59.3 sec) the (59.8 sec) things (59.9 sec) accordingly (60.5 sec) with (61.0 sec) my (61.2 sec) finances, (61.5 sec) you (63.0 sec) know. (63.2 sec) This (63.4 sec) is (63.6 sec) an (63.8 sec) emergency. (64.0 sec) I (64.3 sec) didn't (64.4 sec) know (64.7 sec) to (64.9 sec) tell (65.1 sec) you (65.3 sec) anything. (65.5 sec) No, (66.8 sec) as (67.4 sec) you (67.6 sec) told (67.9 sec) me (68.2 sec) right (68.4 sec) now, (68.7 sec) so (69.1 sec) I (69.4 sec) have (69.6 sec) a (69.8 sec) valid (69.9 sec) reason (70.3 sec) to (70.8 sec) communicate. (70.9 sec) Okay, (73.5 sec) so (74.3 sec) anything (74.6 sec) happens (74.9 sec) down (75.5 sec) the (75.7 sec) road (75.8 sec) you (76.1 sec) know (76.4 sec) all (76.7 sec) you (76.9 sec) gotta (77.3 sec) do (77.5 sec) is (77.7 sec) just (77.8 sec) say (77.9 sec) the (78.1 sec) word (78.2 sec) and (79.4 sec) I'll (79.7 sec) see (79.9 sec) what (81.1 sec) I (81.3 sec) can (81.4 sec) do (81.6 sec) on (82.1 sec) that. (82.2 sec) Okay (82.9 sec) good. (83.6 sec) Alright (85.2 sec) so (85.5 sec) I'll (85.8 sec) get (87.1 sec) in (87.4 sec) touch (87.5 sec) with (87.8 sec) you (88.0 sec) on (88.4 sec) Monday (89.3 sec) and (91.2 sec) yeah (92.8 sec) I (93.3 sec) may (94.3 sec) be (94.7 sec) having (95.0 sec) a (95.3 sec) very (95.4 sec) busy (95.8 sec) schedule (96.2 sec) on (96.9 sec) Monday (97.1 sec) okay. (98.0 sec) Okay (98.5 sec) well (98.8 sec) whenever (99.0 sec) you (99.5 sec) can (99.7 sec) find (99.9 sec) phone (100.4 sec) and (101.4 sec) if (101.6 sec) I'm (101.7 sec) busy (101.9 sec) I'll (102.2 sec) call (102.4 sec) you (102.6 sec) back (102.8 sec) and (103.7 sec) we'll (104.0 sec) hook (104.5 sec) up (104.8 sec) on (104.9 sec) Monday (105.1 sec) we (105.4 sec) will (105.6 sec) okay (106.6 sec) all (107.2 sec) right (107.2 sec) sure (107.5 sec) thank (108.0 sec) you (108.5 sec) enjoy (108.8 sec) the (109.1 sec) weekend (109.3 sec) all (109.9 sec) right (110.0 sec) you (110.2 sec) have (110.4 sec) a (110.8 sec) good (110.9 sec) weekend (111.1 sec) okay (113.6 sec) bye (114.5 sec)
+
+[  Word Count  ]: 750 words
+
+[  500-word Chunks  ]
+Chunk 1:
+call (0.0 sec) has (0.5 sec) been (0.6 sec) forwarded (0.8 sec) to (1.3 sec) voicemail (1.4 sec) the (2.0 sec) person (2.2 sec) you're (2.5 sec) trying (2.7 sec) to (2.9 sec) reach (3.1 sec) hello (4.3 sec) yeah (5.6 sec) hi (5.9 sec) I'm (6.0 sec) Brenna (6.1 sec) hi (7.4 sec) Moses (7.5 sec) yeah (8.9 sec) I (9.7 sec) got (10.1 sec) your (10.3 sec) voicemail (10.5 sec) so (11.2 sec) returning (11.3 sec) a (11.9 sec) call (12.0 sec) back (12.2 sec) I (15.1 sec) didn't (15.2 sec) leave (15.4 sec) a (15.6 sec) voicemail (15.7 sec) it's (16.2 sec) not (16.3 sec) a (16.5 sec) message (16.6 sec) oh (18.0 sec) yeah (18.1 sec) I (18.8 sec) guess (18.9 sec) a (19.6 sec) message (19.8 sec) yes (20.8 sec) so (23.7 sec) yeah (24.6 sec) what (24.8 sec) are (25.0 sec) What (25.1 sec) happened? (25.3 sec) Well (26.9 sec) I (27.2 sec) had (27.3 sec) a (27.4 sec) vet (27.6 sec) emergency (27.7 sec) so (28.5 sec) I (28.8 sec) have (28.9 sec) no (29.1 sec) money (29.3 sec) right (29.6 sec) now. (29.8 sec) I (30.1 sec) couldn't (30.2 sec) even (30.6 sec) charge (30.7 sec) $30 (31.0 sec) a (31.5 sec) minute (32.0 sec) ago. (32.3 sec) Oh, (34.0 sec) is (34.5 sec) everything (34.7 sec) okay? (35.1 sec) Yeah, (37.4 sec) it (37.5 sec) will (37.6 sec) be. (37.9 sec) It (39.5 sec) will (39.6 sec) be? (39.8 sec) Yeah, (40.8 sec) it (41.1 sec) will (41.2 sec) be. (41.4 sec) Alright, (43.2 sec) we'll (43.9 sec) take (46.7 sec) care (46.9 sec) of (47.2 sec) that (47.3 sec) on (47.6 sec) Monday, (47.8 sec) sorry. (48.3 sec) Would (49.1 sec) that (49.2 sec) be (49.4 sec) okay? (49.7 sec) Yeah, (51.1 sec) we'll (51.3 sec) try (51.5 sec) on (51.8 sec) Monday. (52.0 sec) Okay. (53.6 sec) Just (55.2 sec) say (55.3 sec) the (55.5 sec) word (55.6 sec) to (55.8 sec) me, (56.0 sec) you (56.1 sec) know, (56.2 sec) because (56.5 sec) I (56.9 sec) should (57.0 sec) be (57.2 sec) notified (57.3 sec) so (58.1 sec) I (58.4 sec) can (58.5 sec) handle (59.3 sec) the (59.8 sec) things (59.9 sec) accordingly (60.5 sec) with (61.0 sec) my (61.2 sec) finances, (61.5 sec) you (63.0 sec) know. (63.2 sec) This (63.4 sec) is (63.6 sec) an (63.8 sec) emergency. (64.0 sec) I (64.3 sec) didn't (64.4 sec) know (64.7 sec) to (64.9 sec) tell (65.1 sec) you (65.3 sec) anything. (65.5 sec) No, (66.8 sec) as (67.4 sec) you (67.6 sec) told (67.9 sec) me (68.2 sec) right (68.4 sec) now, (68.7 sec) so (69.1 sec) I (69.4 sec) have (69.6 sec) a (69.8 sec) valid (69.9 sec) reason (70.3 sec) to (70.8 sec) communicate. (70.9 sec) Okay, (73.5 sec) so (74.3 sec) anything (74.6 sec) happens (74.9 sec) down (75.5 sec) the (75.7 sec) road (75.8 sec) you (76.1 sec) know (76.4 sec) all (76.7
+
+---
+
+Chunk 2:
+sec) you (76.9 sec) gotta (77.3 sec) do (77.5 sec) is (77.7 sec) just (77.8 sec) say (77.9 sec) the (78.1 sec) word (78.2 sec) and (79.4 sec) I'll (79.7 sec) see (79.9 sec) what (81.1 sec) I (81.3 sec) can (81.4 sec) do (81.6 sec) on (82.1 sec) that. (82.2 sec) Okay (82.9 sec) good. (83.6 sec) Alright (85.2 sec) so (85.5 sec) I'll (85.8 sec) get (87.1 sec) in (87.4 sec) touch (87.5 sec) with (87.8 sec) you (88.0 sec) on (88.4 sec) Monday (89.3 sec) and (91.2 sec) yeah (92.8 sec) I (93.3 sec) may (94.3 sec) be (94.7 sec) having (95.0 sec) a (95.3 sec) very (95.4 sec) busy (95.8 sec) schedule (96.2 sec) on (96.9 sec) Monday (97.1 sec) okay. (98.0 sec) Okay (98.5 sec) well (98.8 sec) whenever (99.0 sec) you (99.5 sec) can (99.7 sec) find (99.9 sec) phone (100.4 sec) and (101.4 sec) if (101.6 sec) I'm (101.7 sec) busy (101.9 sec) I'll (102.2 sec) call (102.4 sec) you (102.6 sec) back (102.8 sec) and (103.7 sec) we'll (104.0 sec) hook (104.5 sec) up (104.8 sec) on (104.9 sec) Monday (105.1 sec) we (105.4 sec) will (105.6 sec) okay (106.6 sec) all (107.2 sec) right (107.2 sec) sure (107.5 sec) thank (108.0 sec) you (108.5 sec) enjoy (108.8 sec) the (109.1 sec) weekend (109.3 sec) all (109.9 sec) right (110.0 sec) you (110.2 sec) have (110.4 sec) a (110.8 sec) good (110.9 sec) weekend (111.1 sec) okay (113.6 sec) bye (114.5 sec)
+
+---
+
+
+[  Chunk 1 Summary  ]
+The conversation involves Person 1, Brenna, returning a call to Person 2, Moses, who had a vet emergency and no money. They discuss handling the situation on Monday, and Brenna emphasizes the need for communication in emergencies related to finances.
+
+[  Chunk 2 Summary  ]
+The conversation involves making plans to connect on Monday despite potential busy schedules. Person 2 reassures Person 1 that they will find a way to communicate, expressing gratitude and wishing each other a good weekend before saying goodbye.
+
+==================================================
+[  Unified Conversation  ]
+==================================================
+Person 1: Hello, yeah hi I'm Brenna.  
+Person 2: Hi Moses, yeah I got your voicemail so returning a call back.  
+Person 1: I didn't leave a voicemail, it's not a message.  
+Person 2: Oh yeah, I guess a message, yes so yeah what happened?  
+Person 1: Well, I had a vet emergency so I have no money right now. I couldn't even charge $30 a minute ago.  
+Person 2: Oh, is everything okay?  
+Person 1: Yeah, it will be.  
+Person 2: It will be?  
+Person 1: Yeah, it will be.  
+Person 2: Alright, we'll take care of that on Monday, sorry. Would that be okay?  
+Person 1: Yeah, we'll try on Monday.  
+Person 2: Okay. Just say the word to me, you know, because I should be notified so I can handle things accordingly with my finances, you know. This is an emergency.  
+Person 1: I didn't know to tell you anything.  
+Person 2: No, as you told me right now, so I have a valid reason to communicate.  
+Person 1: Okay, so anything happens down the road you know all.
+Person 1: Okay, good.  
+Person 2: Alright, so I'll get in touch with you on Monday.  
+Person 1: Yeah, I may be having a very busy schedule on Monday, okay.  
+Person 2: Well, whenever you can find a phone and if I'm busy, I'll call you back and we'll hook up on Monday, we will, okay.  
+Person 1: All right, sure, thank you, enjoy the weekend.  
+Person 2: All right, you have a good weekend, okay, bye.
+
+==================================================
+[  FINAL SUMMARY  ]
+==================================================
+In the conversation between Person 1 (Brenna) and Person 2 (Moses), they discussed a vet emergency that Moses had with no money available. Brenna emphasized the importance of communication in such financial emergencies and planned to address the situation on Monday. Despite potential busy schedules, they reassured each other of finding a way to connect on Monday, expressing gratitude and well wishes for the weekend before ending the call. The main focus was on addressing the vet emergency situation and ensuring open communication regarding financial matters in emergencies.
+==================================================
+
+[  Keyword Counts  ]
+End : 2
+
+================================================================================
+Completed processing: audio6.wav
+================================================================================
+

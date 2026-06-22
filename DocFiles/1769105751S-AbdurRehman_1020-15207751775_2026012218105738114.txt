@@ -1,0 +1,54 @@
+
+================================================================================
+Processing: 1769105751S-AbdurRehman_1020-15207751775_2026012218105738114.wav
+================================================================================
+
+[  Conversion  ] Converting 1769105751S-AbdurRehman_1020-15207751775_2026012218105738114.wav to MP3 format...
+[  Conversion  ] Successfully converted to: 1769105751S-AbdurRehman_1020-15207751775_2026012218105738114.mp3
+
+[  Audio Info  ]
+Duration: 22.02 seconds
+Sample rate: 16000 Hz
+Number of chunks: 1
+
+[  Full Transcription  ]
+ Hi, it's Sarah. Hi, can I speak with the business owner? Can I have this please? This is Muhammad from the last day. Actually, this call is regarding to the double-dotted credit card machine. I'm so sorry for having to interrupt. No worries, thank you. Have a great day, bye. Bye bye.
+
+[  Word Count  ]: 52 words
+
+[  500-word Chunks  ]
+Chunk 1:
+Hi, it's Sarah. Hi, can I speak with the business owner? Can I have this please? This is Muhammad from the last day. Actually, this call is regarding to the double-dotted credit card machine. I'm so sorry for having to interrupt. No worries, thank you. Have a great day, bye. Bye bye.
+
+---
+
+
+[  Chunk 1 Summary  ]
+Sarah calls asking to speak with the business owner concerning the double-dotted credit card machine. Muhammad apologizes for the interruption, and the call concludes with polite farewells.
+
+==================================================
+[  Unified Conversation  ]
+==================================================
+Sarah: Hi, it's Sarah.  
+Sarah: Hi, can I speak with the business owner?  
+Sarah: Can I have this please?  
+Muhammad: This is Muhammad from the last day.  
+Muhammad: Actually, this call is regarding the double-dotted credit card machine.  
+Sarah: I'm so sorry for having to interrupt.  
+Muhammad: No worries, thank you.  
+Sarah: Have a great day, bye.  
+Muhammad: Bye bye.
+
+==================================================
+[  FINAL SUMMARY  ]
+==================================================
+Sarah called to speak with the business owner about the double-dotted credit card machine. Muhammad apologized for the interruption, and the call ended with polite farewells. No specific outcomes, decisions, or action items were mentioned during the conversation.
+==================================================
+
+[  Keyword Counts  ]
+No keywords found.
+
+================================================================================
+Completed processing: 1769105751S-AbdurRehman_1020-15207751775_2026012218105738114.wav
+================================================================================
+

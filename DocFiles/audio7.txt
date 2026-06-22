@@ -1,0 +1,85 @@
+
+================================================================================
+Processing: audio7.mp3
+================================================================================
+
+[  Conversion  ] File is already in MP3 format: audio7.mp3
+
+[  Audio Info  ]
+Duration: 207.36 seconds
+Sample rate: 16000 Hz
+Number of chunks: 9
+
+[  Full Transcription  ]
+Hello! (0.0 sec) Yes? (3.9 sec) How (6.3 sec) much (7.8 sec) do (9.7 sec) I (9.9 sec) owe (10.4 sec) you (10.7 sec) now? (10.9 sec) Actually (12.8 sec) you (13.2 sec) have (13.5 sec) the... (13.8 sec) you (15.4 sec) have (15.5 sec) the (16.1 sec) $70 (16.5 sec) and (17.5 sec) the (17.8 sec) remaining (18.1 sec) one (18.8 sec) is (19.3 sec) $109. (19.5 sec) Okay? (21.5 sec) Okay. (23.0 sec) Okay. (23.5 sec) And (23.9 sec) so (24.3 sec) now (24.6 sec) we (24.9 sec) will (25.1 sec) I (25.3 sec) will (25.5 sec) talk (25.8 sec) on (26.7 sec) the (26.8 sec) package (27.0 sec) that (27.8 sec) you (27.9 sec) want (28.0 sec) to (28.3 sec) open (28.5 sec) and (28.7 sec) see (28.9 sec) publishing. (29.1 sec) Your (29.9 sec) book (30.1 sec) will (30.2 sec) be (30.3 sec) published (30.5 sec) in (31.1 sec) three (31.1 sec) formats. (31.3 sec) It (32.2 sec) will (32.4 sec) be (32.6 sec) e-book, (32.8 sec) paperback, (33.2 sec) and (33.7 sec) hardcover. (33.9 sec) And (35.1 sec) your (36.0 sec) book (36.3 sec) will (36.4 sec) be (37.0 sec) published (37.2 sec) on (37.8 sec) Amazon, (38.1 sec) Kindle, (39.0 sec) and (41.0 sec) Barnes (41.4 sec) & (42.1 sec) Noble. (42.2 sec) OK? (42.6 sec) And (42.7 sec) I (43.1 sec) want (43.5 sec) to (43.8 sec) ask (44.3 sec) the (44.4 sec) title (44.6 sec) of (44.8 sec) your (44.9 sec) book. (45.0 sec) I (48.1 sec) love (48.4 sec) my (48.6 sec) book, (48.8 sec) Gimmie (49.0 sec) What (49.4 sec) You (49.6 sec) Can't (49.7 sec) Say. (50.2 sec) dealing (50.4 sec) with (50.6 sec) the (50.9 sec) North's (51.4 sec) issues. (52.7 sec) Okay, (53.4 sec) that's (54.5 sec) great. (55.6 sec) And (56.7 sec) I (57.9 sec) have (58.2 sec) sent (58.5 sec) you (58.7 sec) the (59.0 sec) email. (59.3 sec) You (59.5 sec) received (59.6 sec) the (60.1 sec) email (60.3 sec) by (60.6 sec) the (60.6 sec) email. (60.8 sec) So, (61.0 sec) Pia (61.3 sec) D'Arts (61.5 sec) Carter (61.8 sec) at (62.4 sec) Co-op. (62.7 sec) Let (62.8 sec) me (63.0 sec) see. (63.5 sec) Can (64.2 sec) you (64.7 sec) please (64.8 sec) inform (65.2 sec) me (65.4 sec) that (65.6 sec) you've (66.6 sec) seen (68.3 sec) it? (69.3 sec) I (70.2 sec) haven't (71.1 sec) received (71.4 sec) it (71.8 sec) yet. (72.0 sec) Who (72.4 sec) made (72.6 sec) you (73.0 sec) do (73.2 sec) it? (73.4 sec) I (75.4 sec) received (75.7 sec) the (76.0 sec) email (76.4 sec) that (77.2 sec) you (77.5 sec) must (77.7 sec) go (77.8 sec) to (77.9 sec) Arthur. (78.0 sec) Okay, (79.7 sec) I'm (81.9 sec) sure (82.2 sec) you've (82.6 sec) done (83.4 sec) it (83.5 sec) to (84.0 sec) me, (84.7 sec) I'll (85.1 sec) see (86.3 sec) it. (86.9 sec) So, (87.6 sec) what (87.8 sec) else (88.3 sec) do (89.2 sec) you (89.5 sec) want? (90.1 sec) I (90.4 sec) have (90.7 sec) sent (91.2 sec) the (91.8 sec) email (92.0 sec) already. (92.6 sec) In (93.6 sec) the (93.9 sec) email (94.7 sec) I (96.1 sec) have (97.6 sec) sent (97.9 sec) two (98.5 sec) forms. (98.7 sec) One (99.7 sec) is (99.9 sec) the (100.0 sec) engine (100.4 sec) informant, (102.0 sec) and (103.5 sec) the (105.4 sec) second (106.2 sec) one (107.5 sec) is (108.1 sec) the (108.4 sec) police. (108.7 sec) Okay? (109.6 sec) Say (110.0 sec) it (110.2 sec) again. (111.4 sec) Okay, (112.0 sec) I (113.0 sec) understand (114.8 sec) you. (115.1 sec) So (115.6 sec) how (117.0 sec) much (118.4 sec) does (118.5 sec) it (119.2 sec) cost (119.3 sec) me? (119.7 sec) Do (121.6 sec) it (121.8 sec) come (121.9 sec) with (122.1 sec) the (122.3 sec) package? (122.4 sec) Do (123.6 sec) it (123.8 sec) come (124.0 sec) with (124.2 sec) the (124.4 sec) package? (124.5 sec) Yeah, (126.4 sec) yeah. (126.8 sec) Basically, (127.4 sec) the (128.2 sec) form (128.3 sec) is (128.4 sec) there. (128.8 sec) We (129.1 sec) can (129.2 sec) ensure (129.6 sec) that (129.8 sec) how (130.1 sec) this (130.8 sec) type (131.2 sec) of (131.3 sec) editing (131.4 sec) formatting (131.7 sec) you (132.3 sec) want, (132.4 sec) this (132.9 sec) type (133.0 sec) of (133.3 sec) book (133.4 sec) cover (133.9 sec) you (134.1 sec) want. (134.3 sec) This (135.1 sec) is (135.7 sec) for (136.0 sec) that, (136.7 sec) OK? (136.8 sec) You (136.9 sec) don't (137.3 sec) have (137.4 sec) to (137.8 sec) pay (137.9 sec) for (138.1 sec) it, (138.3 sec) OK? (139.3 sec) OK. (140.8 sec) OK. (141.2 sec) Once (142.5 sec) you (143.3 sec) have (144.2 sec) a (144.9 sec) survey (145.3 sec) form, (145.9 sec) then (146.6 sec) you (149.2 sec) can (149.4 sec) start (151.8 sec) working (151.9 sec) on (153.0 sec) your (153.8 sec) book, (154.1 sec) OK? (156.3 sec) Uh-huh. (158.0 sec) OK. (158.3 sec) I (158.6 sec) can't (159.0 sec) understand (159.4 sec) you. (164.5 sec) Can (165.6 sec) I (167.2 sec) have (170.5 sec) a (170.7 sec) small (171.0 sec) hard (171.3 sec) copy? (171.6 sec) I (173.7 sec) said (174.4 sec) to (175.6 sec) the (175.7 sec) email, (176.4 sec) please (177.3 sec) go (177.5 sec) through (177.7 sec) it (177.8 sec) and (178.6 sec) send (179.0 sec) the (179.2 sec) editing (179.4 sec) formatting (179.9 sec) form (180.5 sec) and (180.8 sec) the (180.9 sec) book (181.3 sec) cover (181.6 sec) form (182.1 sec) in (182.2 sec) the (182.4 sec) email (182.5 sec) and (182.7 sec) then (183.4 sec) you (183.7 sec) will (183.9 sec) start (184.0 sec) working (184.2 sec) on (184.5 sec) your (184.7 sec) book. (184.8 sec) OK? (186.3 sec) OK. (187.0 sec) OK. (187.2 sec) And (187.3 sec) that (187.7 sec) will (187.8 sec) be (187.9 sec) your (188.4 sec) call. (189.0 sec) You (190.4 sec) can (190.5 sec) contact (190.7 sec) me (191.1 sec) through (191.5 sec) by (191.7 sec) the (192.1 sec) email (192.3 sec) or (192.6 sec) through (193.0 sec) the (193.2 sec) call. (193.3 sec) You (193.9 sec) can (194.0 sec) send (194.3 sec) this (194.4 sec) number (194.7 sec) by (195.1 sec) the (195.3 sec) name (195.5 sec) of (195.7 sec) Sophia (195.9 sec) Carter. (196.4 sec) OK? (197.1 sec) OK, (198.4 sec) Sophia (198.8 sec) Carter. (199.3 sec) OK. (199.7 sec) Thank (200.7 sec) you (201.8 sec) so (202.4 sec) much. (202.6 sec) You're (203.7 sec) welcome. (204.0 sec) You (205.0 sec) too. (205.3 sec) Bye. (207.1 sec)
+
+[  Word Count  ]: 1110 words
+
+[  500-word Chunks  ]
+Chunk 1:
+Hello! (0.0 sec) Yes? (3.9 sec) How (6.3 sec) much (7.8 sec) do (9.7 sec) I (9.9 sec) owe (10.4 sec) you (10.7 sec) now? (10.9 sec) Actually (12.8 sec) you (13.2 sec) have (13.5 sec) the... (13.8 sec) you (15.4 sec) have (15.5 sec) the (16.1 sec) $70 (16.5 sec) and (17.5 sec) the (17.8 sec) remaining (18.1 sec) one (18.8 sec) is (19.3 sec) $109. (19.5 sec) Okay? (21.5 sec) Okay. (23.0 sec) Okay. (23.5 sec) And (23.9 sec) so (24.3 sec) now (24.6 sec) we (24.9 sec) will (25.1 sec) I (25.3 sec) will (25.5 sec) talk (25.8 sec) on (26.7 sec) the (26.8 sec) package (27.0 sec) that (27.8 sec) you (27.9 sec) want (28.0 sec) to (28.3 sec) open (28.5 sec) and (28.7 sec) see (28.9 sec) publishing. (29.1 sec) Your (29.9 sec) book (30.1 sec) will (30.2 sec) be (30.3 sec) published (30.5 sec) in (31.1 sec) three (31.1 sec) formats. (31.3 sec) It (32.2 sec) will (32.4 sec) be (32.6 sec) e-book, (32.8 sec) paperback, (33.2 sec) and (33.7 sec) hardcover. (33.9 sec) And (35.1 sec) your (36.0 sec) book (36.3 sec) will (36.4 sec) be (37.0 sec) published (37.2 sec) on (37.8 sec) Amazon, (38.1 sec) Kindle, (39.0 sec) and (41.0 sec) Barnes (41.4 sec) & (42.1 sec) Noble. (42.2 sec) OK? (42.6 sec) And (42.7 sec) I (43.1 sec) want (43.5 sec) to (43.8 sec) ask (44.3 sec) the (44.4 sec) title (44.6 sec) of (44.8 sec) your (44.9 sec) book. (45.0 sec) I (48.1 sec) love (48.4 sec) my (48.6 sec) book, (48.8 sec) Gimmie (49.0 sec) What (49.4 sec) You (49.6 sec) Can't (49.7 sec) Say. (50.2 sec) dealing (50.4 sec) with (50.6 sec) the (50.9 sec) North's (51.4 sec) issues. (52.7 sec) Okay, (53.4 sec) that's (54.5 sec) great. (55.6 sec) And (56.7 sec) I (57.9 sec) have (58.2 sec) sent (58.5 sec) you (58.7 sec) the (59.0 sec) email. (59.3 sec) You (59.5 sec) received (59.6 sec) the (60.1 sec) email (60.3 sec) by (60.6 sec) the (60.6 sec) email. (60.8 sec) So, (61.0 sec) Pia (61.3 sec) D'Arts (61.5 sec) Carter (61.8 sec) at (62.4 sec) Co-op. (62.7 sec) Let (62.8 sec) me (63.0 sec) see. (63.5 sec) Can (64.2 sec) you (64.7 sec) please (64.8 sec) inform (65.2 sec) me (65.4 sec) that (65.6 sec) you've (66.6 sec) seen (68.3 sec) it? (69.3 sec) I (70.2 sec) haven't (71.1 sec) received (71.4 sec) it (71.8 sec) yet. (72.0 sec) Who (72.4 sec) made (72.6 sec) you (73.0 sec) do (73.2 sec) it? (73.4 sec) I (75.4 sec) received (75.7 sec) the (76.0 sec) email (76.4 sec) that (77.2 sec) you (77.5 sec) must (77.7 sec) go (77.8 sec) to (77.9 sec) Arthur. (78.0 sec) Okay, (79.7 sec) I'm (81.9 sec) sure (82.2 sec) you've (82.6 sec) done (83.4 sec) it (83.5 sec) to (84.0 sec) me, (84.7 sec) I'll (85.1 sec) see (86.3 sec) it. (86.9 sec) So, (87.6 sec) what (87.8 sec) else (88.3
+
+---
+
+Chunk 2:
+sec) do (89.2 sec) you (89.5 sec) want? (90.1 sec) I (90.4 sec) have (90.7 sec) sent (91.2 sec) the (91.8 sec) email (92.0 sec) already. (92.6 sec) In (93.6 sec) the (93.9 sec) email (94.7 sec) I (96.1 sec) have (97.6 sec) sent (97.9 sec) two (98.5 sec) forms. (98.7 sec) One (99.7 sec) is (99.9 sec) the (100.0 sec) engine (100.4 sec) informant, (102.0 sec) and (103.5 sec) the (105.4 sec) second (106.2 sec) one (107.5 sec) is (108.1 sec) the (108.4 sec) police. (108.7 sec) Okay? (109.6 sec) Say (110.0 sec) it (110.2 sec) again. (111.4 sec) Okay, (112.0 sec) I (113.0 sec) understand (114.8 sec) you. (115.1 sec) So (115.6 sec) how (117.0 sec) much (118.4 sec) does (118.5 sec) it (119.2 sec) cost (119.3 sec) me? (119.7 sec) Do (121.6 sec) it (121.8 sec) come (121.9 sec) with (122.1 sec) the (122.3 sec) package? (122.4 sec) Do (123.6 sec) it (123.8 sec) come (124.0 sec) with (124.2 sec) the (124.4 sec) package? (124.5 sec) Yeah, (126.4 sec) yeah. (126.8 sec) Basically, (127.4 sec) the (128.2 sec) form (128.3 sec) is (128.4 sec) there. (128.8 sec) We (129.1 sec) can (129.2 sec) ensure (129.6 sec) that (129.8 sec) how (130.1 sec) this (130.8 sec) type (131.2 sec) of (131.3 sec) editing (131.4 sec) formatting (131.7 sec) you (132.3 sec) want, (132.4 sec) this (132.9 sec) type (133.0 sec) of (133.3 sec) book (133.4 sec) cover (133.9 sec) you (134.1 sec) want. (134.3 sec) This (135.1 sec) is (135.7 sec) for (136.0 sec) that, (136.7 sec) OK? (136.8 sec) You (136.9 sec) don't (137.3 sec) have (137.4 sec) to (137.8 sec) pay (137.9 sec) for (138.1 sec) it, (138.3 sec) OK? (139.3 sec) OK. (140.8 sec) OK. (141.2 sec) Once (142.5 sec) you (143.3 sec) have (144.2 sec) a (144.9 sec) survey (145.3 sec) form, (145.9 sec) then (146.6 sec) you (149.2 sec) can (149.4 sec) start (151.8 sec) working (151.9 sec) on (153.0 sec) your (153.8 sec) book, (154.1 sec) OK? (156.3 sec) Uh-huh. (158.0 sec) OK. (158.3 sec) I (158.6 sec) can't (159.0 sec) understand (159.4 sec) you. (164.5 sec) Can (165.6 sec) I (167.2 sec) have (170.5 sec) a (170.7 sec) small (171.0 sec) hard (171.3 sec) copy? (171.6 sec) I (173.7 sec) said (174.4 sec) to (175.6 sec) the (175.7 sec) email, (176.4 sec) please (177.3 sec) go (177.5 sec) through (177.7 sec) it (177.8 sec) and (178.6 sec) send (179.0 sec) the (179.2 sec) editing (179.4 sec) formatting (179.9 sec) form (180.5 sec) and (180.8 sec) the (180.9 sec) book (181.3 sec) cover (181.6 sec) form (182.1 sec) in (182.2 sec) the (182.4 sec) email (182.5 sec) and (182.7 sec) then (183.4 sec) you (183.7 sec) will (183.9 sec) start (184.0 sec) working (184.2 sec) on (184.5 sec) your (184.7 sec) book. (184.8 sec) OK? (186.3 sec) OK. (187.0 sec) OK. (187.2 sec) And (187.3 sec) that (187.7 sec) will (187.8 sec) be (187.9 sec) your (188.4 sec) call. (189.0 sec) You
+
+---
+
+Chunk 3:
+(190.4 sec) can (190.5 sec) contact (190.7 sec) me (191.1 sec) through (191.5 sec) by (191.7 sec) the (192.1 sec) email (192.3 sec) or (192.6 sec) through (193.0 sec) the (193.2 sec) call. (193.3 sec) You (193.9 sec) can (194.0 sec) send (194.3 sec) this (194.4 sec) number (194.7 sec) by (195.1 sec) the (195.3 sec) name (195.5 sec) of (195.7 sec) Sophia (195.9 sec) Carter. (196.4 sec) OK? (197.1 sec) OK, (198.4 sec) Sophia (198.8 sec) Carter. (199.3 sec) OK. (199.7 sec) Thank (200.7 sec) you (201.8 sec) so (202.4 sec) much. (202.6 sec) You're (203.7 sec) welcome. (204.0 sec) You (205.0 sec) too. (205.3 sec) Bye. (207.1 sec)
+
+---
+
+
+[  Chunk 1 Summary  ]
+The conversation starts with a discussion about owed amounts of money and then transitions into talking about publishing a book in multiple formats and platforms. The speakers also touch on receiving and confirming emails related to their business dealings.
+
+[  Chunk 2 Summary  ]
+The conversation involves Person 1 explaining that they have sent an email with two forms, one for engine information and the other for the police. Person 1 clarifies that there is no cost associated with the forms and instructs Person 2 to start working on their book after filling out a survey form. Person 2 requests a hard copy and reiterates the email instructions.
+
+[  Chunk 3 Summary  ]
+The conversation involves one person providing contact information to another person, specifying to use email or phone. They confirm the details using the name "Sophia Carter" and express gratitude before ending the conversation.
+
+==================================================
+[  Unified Conversation  ]
+==================================================
+Person 1: Hello!  
+Person 2: Yes?  
+Person 1: How much do I owe you now?  
+Person 2: Actually, you have the $70 and the remaining one is $109. Okay?  
+Person 1: Okay.  
+Person 2: And so now we will talk on the package that you want to open and see publishing. Your book will be published in three formats. It will be e-book, paperback, and hardcover. And your book will be published on Amazon, Kindle, and Barnes & Noble. OK?  
+Person 1: And I want to ask the title of your book. I love my book, "Gimmie What You Can't Say," dealing with the North's issues.  
+Person 2: Okay, that's great. And I have sent you the email. You received the email by the email. So, Pia D'Arts Carter at Co-op. Let me see. Can you please inform me that you've seen it? I haven't received it yet.  
+Person 1: Who made you do it?  
+Person 2: I received the email that you must go to Arthur. Okay, I'm sure you've done it to me, I'll see it. So, what else...
+Person 1: I have sent the email already. In the email, I have sent two forms. One is the engine informant, and the second one is the police. Okay?  
+Person 2: Say it again.  
+Person 1: Okay, I understand you. So how much does it cost me?  
+Person 2: Do it come with the package? Do it come with the package?  
+Person 1: Yeah, yeah. Basically, the form is there. We can ensure that how this type of editing formatting you want, this type of book cover you want. This is for that, OK? You don't have to pay for it, OK?  
+Person 2: OK.  
+Person 1: Once you have a survey form, then you can start working on your book, OK?  
+Person 2: Uh-huh.  
+Person 1: OK. I can't understand you. Can I have a small hard copy? I said to the email, please go through it and send the editing formatting form and the book cover form in the email, and then you will start working on your book. OK?  
+Person 2: OK.  
+Person 1: And that will be your call. You.
+Person 1: You can contact me through the email or through the call.  
+Person 2: You can send this number by the name of Sophia Carter. OK?  
+Person 1: OK, Sophia Carter. OK. Thank you so much.  
+Person 2: You're welcome. You too. Bye.
+
+==================================================
+[  FINAL SUMMARY  ]
+==================================================
+The conversation covered various topics, starting with owed amounts of money before transitioning to discussing publishing a book in different formats and platforms. Person 1 sent Person 2 forms for engine information and the police via email, emphasizing that there is no associated cost and instructing Person 2 to proceed with their book after filling out a survey form. Person 2 requested a hard copy and reiterated the email instructions. Contact information was exchanged, with a preference for communication via email or phone, and details were confirmed under the name "Sophia Carter," with expressions of gratitude before concluding the conversation.
+==================================================
+
+[  Keyword Counts  ]
+End : 2
+
+================================================================================
+Completed processing: audio7.mp3
+================================================================================
+

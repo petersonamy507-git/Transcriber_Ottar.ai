@@ -1,0 +1,46 @@
+
+================================================================================
+Processing: audio4.mp3
+================================================================================
+
+[  Conversion  ] File is already in MP3 format: audio4.mp3
+
+[  Audio Info  ]
+Duration: 33.79 seconds
+Sample rate: 16000 Hz
+Number of chunks: 2
+
+[  Full Transcription  ]
+Your (0.0 sec) call (0.6 sec) has (0.8 sec) been (0.9 sec) forwarded (1.1 sec) to (1.6 sec) an (1.9 sec) automatic (2.0 sec) voice (2.5 sec) message (2.7 sec) system. (3.1 sec) 5617623052 (3.8 sec) is (7.5 sec) not (9.1 sec) available. (9.4 sec) At (10.6 sec) the (10.7 sec) tone, (10.8 sec) please (11.5 sec) record (11.8 sec) your (12.2 sec) message. (12.3 sec) When (13.3 sec) you (13.5 sec) have (13.6 sec) finished (13.7 sec) recording, (14.1 sec) you (14.8 sec) may (14.9 sec) hang (15.1 sec) up (15.4 sec) or (15.7 sec) press (15.9 sec) 1 (16.2 sec) for (16.5 sec) more (16.7 sec) options. (17.0 sec) Hey, (19.7 sec) this (19.9 sec) is (20.1 sec) Alvaro (20.3 sec) Rizzo (20.8 sec) calling (21.7 sec) you (22.1 sec) from (22.2 sec) the (22.4 sec) behalf (22.5 sec) of (23.0 sec) Le (23.1 sec) Mans (23.2 sec) Publisher. (23.4 sec) security (24.9 sec) does (25.6 sec) you (25.8 sec) just (26.0 sec) need (26.2 sec) some (26.4 sec) services (26.5 sec) according (27.0 sec) to (27.4 sec) the (27.5 sec) publication (27.6 sec) so (28.9 sec) just (29.2 sec) give (29.3 sec) me (29.6 sec) a (29.7 sec) call (29.8 sec) write (30.0 sec) my (31.6 sec) number (32.5 sec)
+
+[  Word Count  ]: 213 words
+
+[  500-word Chunks  ]
+Chunk 1:
+Your (0.0 sec) call (0.6 sec) has (0.8 sec) been (0.9 sec) forwarded (1.1 sec) to (1.6 sec) an (1.9 sec) automatic (2.0 sec) voice (2.5 sec) message (2.7 sec) system. (3.1 sec) 5617623052 (3.8 sec) is (7.5 sec) not (9.1 sec) available. (9.4 sec) At (10.6 sec) the (10.7 sec) tone, (10.8 sec) please (11.5 sec) record (11.8 sec) your (12.2 sec) message. (12.3 sec) When (13.3 sec) you (13.5 sec) have (13.6 sec) finished (13.7 sec) recording, (14.1 sec) you (14.8 sec) may (14.9 sec) hang (15.1 sec) up (15.4 sec) or (15.7 sec) press (15.9 sec) 1 (16.2 sec) for (16.5 sec) more (16.7 sec) options. (17.0 sec) Hey, (19.7 sec) this (19.9 sec) is (20.1 sec) Alvaro (20.3 sec) Rizzo (20.8 sec) calling (21.7 sec) you (22.1 sec) from (22.2 sec) the (22.4 sec) behalf (22.5 sec) of (23.0 sec) Le (23.1 sec) Mans (23.2 sec) Publisher. (23.4 sec) security (24.9 sec) does (25.6 sec) you (25.8 sec) just (26.0 sec) need (26.2 sec) some (26.4 sec) services (26.5 sec) according (27.0 sec) to (27.4 sec) the (27.5 sec) publication (27.6 sec) so (28.9 sec) just (29.2 sec) give (29.3 sec) me (29.6 sec) a (29.7 sec) call (29.8 sec) write (30.0 sec) my (31.6 sec) number (32.5 sec)
+
+---
+
+
+[  Chunk 1 Summary  ]
+The conversation is a voicemail message from Alvaro Rizzo calling from Le Mans Publisher, offering security services related to a publication and requesting a return call.
+
+==================================================
+[  Unified Conversation  ]
+==================================================
+Person 1: Your call has been forwarded to an automatic voice message system. 5617623052 is not available. At the tone, please record your message. When you have finished recording, you may hang up or press 1 for more options.  
+Person 2: Hey, this is Alvaro Rizzo calling you from the behalf of Le Mans Publisher. Security does you just need some services according to the publication so just give me a call, write down my number.
+
+==================================================
+[  FINAL SUMMARY  ]
+==================================================
+Alvaro Rizzo from Le Mans Publisher left a voicemail offering security services for a publication and requesting a return call. The message indicates a potential interest in enhancing security measures for the publication, suggesting a need for increased protection against potential threats or breaches. The key outcome is the need for a follow-up call to discuss the specifics of the security services offered and potentially make decisions on implementing these measures to safeguard the publication's content and data.
+==================================================
+
+[  Keyword Counts  ]
+No keywords found.
+
+================================================================================
+Completed processing: audio4.mp3
+================================================================================
+

@@ -1,0 +1,46 @@
+
+================================================================================
+Processing: audio3.mp3
+================================================================================
+
+[  Conversion  ] File is already in MP3 format: audio3.mp3
+
+[  Audio Info  ]
+Duration: 25.60 seconds
+Sample rate: 16000 Hz
+Number of chunks: 2
+
+[  Full Transcription  ]
+This (0.0 sec) is (4.3 sec) James (4.4 sec) Sanders, (4.8 sec) I'm (5.3 sec) sorry (5.5 sec) I (5.7 sec) missed (5.9 sec) your (6.1 sec) call. (6.4 sec) I (7.0 sec) will (7.0 sec) get (7.2 sec) back (7.4 sec) to (7.6 sec) you (7.9 sec) as (8.0 sec) soon (8.1 sec) as (8.2 sec) possible. (8.3 sec) Thank (9.3 sec) you (9.5 sec) and (9.6 sec) have (9.7 sec) a (9.8 sec) wonderful (9.9 sec) day. (10.3 sec) Bye (10.8 sec) bye. (12.2 sec) Hey (13.5 sec) James, (13.7 sec) Kyle (14.2 sec) here. (14.6 sec) Happy (14.8 sec) Halloween. (15.1 sec) I (15.7 sec) hope (16.4 sec) you're (16.5 sec) doing (16.7 sec) well. (17.0 sec) I'm (17.4 sec) trying (17.6 sec) to (17.8 sec) reach (18.0 sec) you (18.1 sec) in (18.3 sec) regards (18.4 sec) to (18.8 sec) your (19.0 sec) marketing (19.4 sec) and (20.4 sec) I (20.9 sec) have (21.2 sec) to (21.5 sec) connect (21.6 sec) you (22.0 sec) with (22.2 sec) you (22.3 sec) about (22.6 sec) some (22.9 sec) stuff (23.1 sec) and (23.4 sec) updates (23.5 sec) so (23.9 sec) please (24.1 sec) get (24.2 sec) back (24.4 sec) to (24.6 sec) me. (24.7 sec) Thank (24.9 sec) you. (25.1 sec)
+
+[  Word Count  ]: 213 words
+
+[  500-word Chunks  ]
+Chunk 1:
+This (0.0 sec) is (4.3 sec) James (4.4 sec) Sanders, (4.8 sec) I'm (5.3 sec) sorry (5.5 sec) I (5.7 sec) missed (5.9 sec) your (6.1 sec) call. (6.4 sec) I (7.0 sec) will (7.0 sec) get (7.2 sec) back (7.4 sec) to (7.6 sec) you (7.9 sec) as (8.0 sec) soon (8.1 sec) as (8.2 sec) possible. (8.3 sec) Thank (9.3 sec) you (9.5 sec) and (9.6 sec) have (9.7 sec) a (9.8 sec) wonderful (9.9 sec) day. (10.3 sec) Bye (10.8 sec) bye. (12.2 sec) Hey (13.5 sec) James, (13.7 sec) Kyle (14.2 sec) here. (14.6 sec) Happy (14.8 sec) Halloween. (15.1 sec) I (15.7 sec) hope (16.4 sec) you're (16.5 sec) doing (16.7 sec) well. (17.0 sec) I'm (17.4 sec) trying (17.6 sec) to (17.8 sec) reach (18.0 sec) you (18.1 sec) in (18.3 sec) regards (18.4 sec) to (18.8 sec) your (19.0 sec) marketing (19.4 sec) and (20.4 sec) I (20.9 sec) have (21.2 sec) to (21.5 sec) connect (21.6 sec) you (22.0 sec) with (22.2 sec) you (22.3 sec) about (22.6 sec) some (22.9 sec) stuff (23.1 sec) and (23.4 sec) updates (23.5 sec) so (23.9 sec) please (24.1 sec) get (24.2 sec) back (24.4 sec) to (24.6 sec) me. (24.7 sec) Thank (24.9 sec) you. (25.1 sec)
+
+---
+
+
+[  Chunk 1 Summary  ]
+James Sanders apologizes for missing a call and promises to return it soon. Kyle then greets James, wishes him a happy Halloween, and informs him about the need to discuss marketing updates.
+
+==================================================
+[  Unified Conversation  ]
+==================================================
+Person 1: This is James Sanders, I'm sorry I missed your call. I will get back to you as soon as possible. Thank you and have a wonderful day. Bye bye.  
+Person 2: Hey James, Kyle here. Happy Halloween. I hope you're doing well. I'm trying to reach you in regards to your marketing and I have to connect you with some updates, so please get back to me. Thank you.
+
+==================================================
+[  FINAL SUMMARY  ]
+==================================================
+During the conversation, James Sanders apologized for missing a call and assured Kyle that he would return it promptly. Kyle greeted James and wished him a happy Halloween before mentioning the importance of discussing marketing updates. The main focus of the conversation revolved around the need to address marketing strategies and updates. An action item was established to schedule a follow-up discussion to delve deeper into the marketing topics.
+==================================================
+
+[  Keyword Counts  ]
+No keywords found.
+
+================================================================================
+Completed processing: audio3.mp3
+================================================================================
+

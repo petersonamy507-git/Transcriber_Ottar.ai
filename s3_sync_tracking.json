@@ -1,0 +1,708 @@
+{
+  "downloaded_files": [
+    "1769186299D-AsadBari_276-19188139555_2026012200511213467.wav",
+    "1769186528M-AsadBari_276-19188139555_202601170108186615.wav",
+    "1769186293L-AsadBari_276-19188139555_2026012300342516003.wav",
+    "1769188196Q-ShainaHalley_1034-15877841105_2026012316383240037.wav"
+  ],
+  "sync_history": [
+    {
+      "timestamp": "2026-01-22 23:04:52",
+      "files_before": 5,
+      "files_after": 5,
+      "new_files_count": 0,
+      "new_files": [],
+      "success": true
+    },
+    {
+      "timestamp": "2026-01-23 00:05:34",
+      "files_before": 6,
+      "files_after": 11,
+      "new_files_count": 5,
+      "new_files": [
+        "1769105751S-AbdurRehman_1020-15207751775_2026012218105738114.wav",
+        "1769105757M-AliShan_1224-19084513134_2026012217490938013.wav",
+        "1769104092K-HibaFarrukh_1202-17703121031_2026011618504025942.wav",
+        "1769105755K-MuhammadDanial_1249-17803991190_202601221806453808.wav",
+        "1769105764U-IbrahimShiekh_1062-16047911253_2026011917521530166.wav"
+      ],
+      "success": true
+    },
+    {
+      "timestamp": "2026-01-23 01:06:09",
+      "files_before": 1,
+      "files_after": 10,
+      "new_files_count": 9,
+      "new_files": [
+        "1769100429I-FahadJabbar_1130-12393984670_2026011918570230564.wav",
+        "1769100436E-MinahilZahid_1102-15028519340_2026012019164933501.wav",
+        "1769100447I-MinahilZahid_1102-15028519340_2026011519074222222.wav",
+        "1769105751S-AbdurRehman_1020-15207751775_2026012218105738114.wav",
+        "1769105757M-AliShan_1224-19084513134_2026012217490938013.wav",
+        "1769104092K-HibaFarrukh_1202-17703121031_2026011618504025942.wav",
+        "1769105755K-MuhammadDanial_1249-17803991190_202601221806453808.wav",
+        "1769100359P-FahadJabbar_1130-12393984670_2026012213054837604.wav",
+        "1769105764U-IbrahimShiekh_1062-16047911253_2026011917521530166.wav"
+      ],
+      "success": true
+    },
+    {
+      "timestamp": "2026-01-23 02:07:36",
+      "files_before": 10,
+      "files_after": 10,
+      "new_files_count": 0,
+      "new_files": [],
+      "success": true
+    },
+    {
+      "timestamp": "2026-01-23 03:08:26",
+      "files_before": 10,
+      "files_after": 10,
+      "new_files_count": 0,
+      "new_files": [],
+      "success": true
+    },
+    {
+      "timestamp": "2026-01-23 04:09:53",
+      "files_before": 10,
+      "files_after": 10,
+      "new_files_count": 0,
+      "new_files": [],
+      "success": true
+    },
+    {
+      "timestamp": "2026-01-23 05:10:51",
+      "files_before": 10,
+      "files_after": 10,
+      "new_files_count": 0,
+      "new_files": [],
+      "success": false,
+      "error": "fatal error: Connection was closed before we received a valid response from endpoint URL: \"https://transcriber-voice.s3.us-west-1.amazonaws.com/?list-type=2&prefix=Recordings%2F&encoding-type=url\".\n"
+    },
+    {
+      "timestamp": "2026-01-23 06:11:57",
+      "files_before": 10,
+      "files_after": 10,
+      "new_files_count": 0,
+      "new_files": [],
+      "success": true
+    },
+    {
+      "timestamp": "2026-01-23 07:13:44",
+      "files_before": 10,
+      "files_after": 10,
+      "new_files_count": 0,
+      "new_files": [],
+      "success": false,
+      "error": "fatal error: Connection was closed before we received a valid response from endpoint URL: \"https://transcriber-voice.s3.us-west-1.amazonaws.com/?list-type=2&prefix=Recordings%2F&encoding-type=url\".\n"
+    },
+    {
+      "timestamp": "2026-01-23 08:14:57",
+      "files_before": 10,
+      "files_after": 10,
+      "new_files_count": 0,
+      "new_files": [],
+      "success": true
+    },
+    {
+      "timestamp": "2026-01-23 09:16:23",
+      "files_before": 10,
+      "files_after": 10,
+      "new_files_count": 0,
+      "new_files": [],
+      "success": true
+    },
+    {
+      "timestamp": "2026-01-23 10:17:46",
+      "files_before": 10,
+      "files_after": 10,
+      "new_files_count": 0,
+      "new_files": [],
+      "success": true
+    },
+    {
+      "timestamp": "2026-01-23 11:20:02",
+      "files_before": 10,
+      "files_after": 10,
+      "new_files_count": 0,
+      "new_files": [],
+      "success": true
+    },
+    {
+      "timestamp": "2026-01-23 12:20:13",
+      "files_before": 10,
+      "files_after": 10,
+      "new_files_count": 0,
+      "new_files": [],
+      "success": false,
+      "error": "fatal error: Connection was closed before we received a valid response from endpoint URL: \"https://transcriber-voice.s3.amazonaws.com/?list-type=2&prefix=Recordings%2F&encoding-type=url\".\n"
+    },
+    {
+      "timestamp": "2026-01-23 13:20:22",
+      "files_before": 10,
+      "files_after": 10,
+      "new_files_count": 0,
+      "new_files": [],
+      "success": false,
+      "error": "fatal error: Connection was closed before we received a valid response from endpoint URL: \"https://transcriber-voice.s3.amazonaws.com/?list-type=2&prefix=Recordings%2F&encoding-type=url\".\n"
+    },
+    {
+      "timestamp": "2026-01-23 14:20:31",
+      "files_before": 10,
+      "files_after": 10,
+      "new_files_count": 0,
+      "new_files": [],
+      "success": false,
+      "error": "fatal error: Connection was closed before we received a valid response from endpoint URL: \"https://transcriber-voice.s3.amazonaws.com/?list-type=2&prefix=Recordings%2F&encoding-type=url\".\n"
+    },
+    {
+      "timestamp": "2026-01-23 15:20:42",
+      "files_before": 10,
+      "files_after": 10,
+      "new_files_count": 0,
+      "new_files": [],
+      "success": false,
+      "error": "fatal error: Connection was closed before we received a valid response from endpoint URL: \"https://transcriber-voice.s3.amazonaws.com/?list-type=2&prefix=Recordings%2F&encoding-type=url\".\n"
+    },
+    {
+      "timestamp": "2026-01-23 16:20:52",
+      "files_before": 10,
+      "files_after": 10,
+      "new_files_count": 0,
+      "new_files": [],
+      "success": false,
+      "error": "fatal error: Connection was closed before we received a valid response from endpoint URL: \"https://transcriber-voice.s3.amazonaws.com/?list-type=2&prefix=Recordings%2F&encoding-type=url\".\n"
+    },
+    {
+      "timestamp": "2026-01-23 17:21:01",
+      "files_before": 10,
+      "files_after": 10,
+      "new_files_count": 0,
+      "new_files": [],
+      "success": false,
+      "error": "fatal error: Connection was closed before we received a valid response from endpoint URL: \"https://transcriber-voice.s3.amazonaws.com/?list-type=2&prefix=Recordings%2F&encoding-type=url\".\n"
+    },
+    {
+      "timestamp": "2026-01-23 18:21:11",
+      "files_before": 10,
+      "files_after": 10,
+      "new_files_count": 0,
+      "new_files": [],
+      "success": false,
+      "error": "fatal error: Connection was closed before we received a valid response from endpoint URL: \"https://transcriber-voice.s3.amazonaws.com/?list-type=2&prefix=Recordings%2F&encoding-type=url\".\n"
+    },
+    {
+      "timestamp": "2026-01-23 19:21:20",
+      "files_before": 10,
+      "files_after": 10,
+      "new_files_count": 0,
+      "new_files": [],
+      "success": false,
+      "error": "fatal error: Connection was closed before we received a valid response from endpoint URL: \"https://transcriber-voice.s3.amazonaws.com/?list-type=2&prefix=Recordings%2F&encoding-type=url\".\n"
+    },
+    {
+      "timestamp": "2026-01-23 20:21:29",
+      "files_before": 10,
+      "files_after": 10,
+      "new_files_count": 0,
+      "new_files": [],
+      "success": false,
+      "error": "fatal error: Connection was closed before we received a valid response from endpoint URL: \"https://transcriber-voice.s3.amazonaws.com/?list-type=2&prefix=Recordings%2F&encoding-type=url\".\n"
+    },
+    {
+      "timestamp": "2026-01-23 21:21:39",
+      "files_before": 10,
+      "files_after": 10,
+      "new_files_count": 0,
+      "new_files": [],
+      "success": false,
+      "error": "fatal error: Connection was closed before we received a valid response from endpoint URL: \"https://transcriber-voice.s3.amazonaws.com/?list-type=2&prefix=Recordings%2F&encoding-type=url\".\n"
+    },
+    {
+      "timestamp": "2026-01-23 22:21:49",
+      "files_before": 10,
+      "files_after": 10,
+      "new_files_count": 0,
+      "new_files": [],
+      "success": false,
+      "error": "fatal error: Connection was closed before we received a valid response from endpoint URL: \"https://transcriber-voice.s3.amazonaws.com/?list-type=2&prefix=Recordings%2F&encoding-type=url\".\n"
+    },
+    {
+      "timestamp": "2026-01-23 22:47:22",
+      "files_before": 0,
+      "files_after": 0,
+      "new_files_count": 0,
+      "new_files": [],
+      "success": false,
+      "error": "fatal error: Could not connect to the endpoint URL: \"https://transcriber-voice.s3.nyc3.amazonaws.com/?list-type=2&prefix=transcriber-voice%2F&encoding-type=url\"\n"
+    },
+    {
+      "timestamp": "2026-01-23 23:02:37",
+      "files_before": 0,
+      "files_after": 0,
+      "new_files_count": 0,
+      "new_files": [],
+      "success": false,
+      "error": "fatal error: Could not connect to the endpoint URL: \"https://transcriber-voice.s3.nyc3.amazonaws.com/?list-type=2&prefix=transcriber-voice%2F&encoding-type=url\"\n"
+    },
+    {
+      "timestamp": "2026-01-24 00:02:38",
+      "files_before": 0,
+      "files_after": 0,
+      "new_files_count": 0,
+      "new_files": [],
+      "success": false,
+      "error": "fatal error: Could not connect to the endpoint URL: \"https://transcriber-voice.s3.nyc3.amazonaws.com/?list-type=2&prefix=transcriber-voice%2F&encoding-type=url\"\n"
+    },
+    {
+      "timestamp": "2026-01-24 01:02:40",
+      "files_before": 0,
+      "files_after": 0,
+      "new_files_count": 0,
+      "new_files": [],
+      "success": false,
+      "error": "fatal error: Could not connect to the endpoint URL: \"https://transcriber-voice.s3.nyc3.amazonaws.com/?list-type=2&prefix=transcriber-voice%2F&encoding-type=url\"\n"
+    },
+    {
+      "timestamp": "2026-01-24 02:02:46",
+      "files_before": 0,
+      "files_after": 0,
+      "new_files_count": 0,
+      "new_files": [],
+      "success": false,
+      "error": "fatal error: Could not connect to the endpoint URL: \"https://transcriber-voice.s3.nyc3.amazonaws.com/?list-type=2&prefix=transcriber-voice%2F&encoding-type=url\"\n"
+    },
+    {
+      "timestamp": "2026-01-24 02:05:21",
+      "files_before": 0,
+      "files_after": 4,
+      "new_files_count": 4,
+      "new_files": [
+        "1769186299D-AsadBari_276-19188139555_2026012200511213467.wav",
+        "1769186528M-AsadBari_276-19188139555_202601170108186615.wav",
+        "1769186293L-AsadBari_276-19188139555_2026012300342516003.wav",
+        "1769188196Q-ShainaHalley_1034-15877841105_2026012316383240037.wav"
+      ],
+      "success": true
+    },
+    {
+      "timestamp": "2026-01-24 03:05:33",
+      "files_before": 0,
+      "files_after": 1,
+      "new_files_count": 1,
+      "new_files": [
+        "1769186528M-AsadBari_276-19188139555_202601170108186615.wav"
+      ],
+      "success": true
+    },
+    {
+      "timestamp": "2026-01-24 04:05:48",
+      "files_before": 0,
+      "files_after": 1,
+      "new_files_count": 1,
+      "new_files": [
+        "1769186528M-AsadBari_276-19188139555_202601170108186615.wav"
+      ],
+      "success": true
+    },
+    {
+      "timestamp": "2026-01-24 05:06:01",
+      "files_before": 0,
+      "files_after": 1,
+      "new_files_count": 1,
+      "new_files": [
+        "1769186528M-AsadBari_276-19188139555_202601170108186615.wav"
+      ],
+      "success": true
+    },
+    {
+      "timestamp": "2026-01-24 06:06:17",
+      "files_before": 0,
+      "files_after": 2,
+      "new_files_count": 2,
+      "new_files": [
+        "1769186528M-AsadBari_276-19188139555_202601170108186615.wav",
+        "1769188196Q-ShainaHalley_1034-15877841105_2026012316383240037.wav"
+      ],
+      "success": true
+    },
+    {
+      "timestamp": "2026-01-24 07:06:31",
+      "files_before": 0,
+      "files_after": 2,
+      "new_files_count": 2,
+      "new_files": [
+        "1769186299D-AsadBari_276-19188139555_2026012200511213467.wav",
+        "1769186528M-AsadBari_276-19188139555_202601170108186615.wav"
+      ],
+      "success": true
+    },
+    {
+      "timestamp": "2026-01-24 08:06:46",
+      "files_before": 0,
+      "files_after": 2,
+      "new_files_count": 2,
+      "new_files": [
+        "1769186528M-AsadBari_276-19188139555_202601170108186615.wav",
+        "1769188196Q-ShainaHalley_1034-15877841105_2026012316383240037.wav"
+      ],
+      "success": true
+    },
+    {
+      "timestamp": "2026-01-24 09:06:58",
+      "files_before": 0,
+      "files_after": 1,
+      "new_files_count": 1,
+      "new_files": [
+        "1769186528M-AsadBari_276-19188139555_202601170108186615.wav"
+      ],
+      "success": true
+    },
+    {
+      "timestamp": "2026-01-24 10:07:09",
+      "files_before": 0,
+      "files_after": 1,
+      "new_files_count": 1,
+      "new_files": [
+        "1769186528M-AsadBari_276-19188139555_202601170108186615.wav"
+      ],
+      "success": true
+    },
+    {
+      "timestamp": "2026-01-24 11:07:22",
+      "files_before": 0,
+      "files_after": 4,
+      "new_files_count": 4,
+      "new_files": [
+        "1769186299D-AsadBari_276-19188139555_2026012200511213467.wav",
+        "1769186528M-AsadBari_276-19188139555_202601170108186615.wav",
+        "1769186293L-AsadBari_276-19188139555_2026012300342516003.wav",
+        "1769188196Q-ShainaHalley_1034-15877841105_2026012316383240037.wav"
+      ],
+      "success": true
+    },
+    {
+      "timestamp": "2026-01-24 12:07:37",
+      "files_before": 0,
+      "files_after": 1,
+      "new_files_count": 1,
+      "new_files": [
+        "1769186528M-AsadBari_276-19188139555_202601170108186615.wav"
+      ],
+      "success": true
+    },
+    {
+      "timestamp": "2026-01-24 13:07:50",
+      "files_before": 0,
+      "files_after": 4,
+      "new_files_count": 4,
+      "new_files": [
+        "1769186299D-AsadBari_276-19188139555_2026012200511213467.wav",
+        "1769186528M-AsadBari_276-19188139555_202601170108186615.wav",
+        "1769186293L-AsadBari_276-19188139555_2026012300342516003.wav",
+        "1769188196Q-ShainaHalley_1034-15877841105_2026012316383240037.wav"
+      ],
+      "success": true
+    },
+    {
+      "timestamp": "2026-01-24 14:08:02",
+      "files_before": 0,
+      "files_after": 4,
+      "new_files_count": 4,
+      "new_files": [
+        "1769186299D-AsadBari_276-19188139555_2026012200511213467.wav",
+        "1769186528M-AsadBari_276-19188139555_202601170108186615.wav",
+        "1769186293L-AsadBari_276-19188139555_2026012300342516003.wav",
+        "1769188196Q-ShainaHalley_1034-15877841105_2026012316383240037.wav"
+      ],
+      "success": true
+    },
+    {
+      "timestamp": "2026-01-24 15:08:14",
+      "files_before": 0,
+      "files_after": 3,
+      "new_files_count": 3,
+      "new_files": [
+        "1769186293L-AsadBari_276-19188139555_2026012300342516003.wav",
+        "1769186528M-AsadBari_276-19188139555_202601170108186615.wav",
+        "1769188196Q-ShainaHalley_1034-15877841105_2026012316383240037.wav"
+      ],
+      "success": true
+    },
+    {
+      "timestamp": "2026-01-24 16:08:26",
+      "files_before": 0,
+      "files_after": 2,
+      "new_files_count": 2,
+      "new_files": [
+        "1769186528M-AsadBari_276-19188139555_202601170108186615.wav",
+        "1769188196Q-ShainaHalley_1034-15877841105_2026012316383240037.wav"
+      ],
+      "success": true
+    },
+    {
+      "timestamp": "2026-01-24 17:08:40",
+      "files_before": 0,
+      "files_after": 1,
+      "new_files_count": 1,
+      "new_files": [
+        "1769186528M-AsadBari_276-19188139555_202601170108186615.wav"
+      ],
+      "success": true
+    },
+    {
+      "timestamp": "2026-01-24 18:08:52",
+      "files_before": 0,
+      "files_after": 1,
+      "new_files_count": 1,
+      "new_files": [
+        "1769186528M-AsadBari_276-19188139555_202601170108186615.wav"
+      ],
+      "success": true
+    },
+    {
+      "timestamp": "2026-01-24 19:09:07",
+      "files_before": 0,
+      "files_after": 1,
+      "new_files_count": 1,
+      "new_files": [
+        "1769186528M-AsadBari_276-19188139555_202601170108186615.wav"
+      ],
+      "success": true
+    },
+    {
+      "timestamp": "2026-01-24 20:09:21",
+      "files_before": 0,
+      "files_after": 1,
+      "new_files_count": 1,
+      "new_files": [
+        "1769186528M-AsadBari_276-19188139555_202601170108186615.wav"
+      ],
+      "success": true
+    },
+    {
+      "timestamp": "2026-01-24 21:09:56",
+      "files_before": 0,
+      "files_after": 1,
+      "new_files_count": 1,
+      "new_files": [
+        "1769186528M-AsadBari_276-19188139555_202601170108186615.wav"
+      ],
+      "success": true
+    },
+    {
+      "timestamp": "2026-01-24 22:10:09",
+      "files_before": 0,
+      "files_after": 1,
+      "new_files_count": 1,
+      "new_files": [
+        "1769186528M-AsadBari_276-19188139555_202601170108186615.wav"
+      ],
+      "success": true
+    },
+    {
+      "timestamp": "2026-01-24 23:10:25",
+      "files_before": 0,
+      "files_after": 2,
+      "new_files_count": 2,
+      "new_files": [
+        "1769186528M-AsadBari_276-19188139555_202601170108186615.wav",
+        "1769188196Q-ShainaHalley_1034-15877841105_2026012316383240037.wav"
+      ],
+      "success": true
+    },
+    {
+      "timestamp": "2026-01-25 00:10:39",
+      "files_before": 0,
+      "files_after": 2,
+      "new_files_count": 2,
+      "new_files": [
+        "1769186528M-AsadBari_276-19188139555_202601170108186615.wav",
+        "1769188196Q-ShainaHalley_1034-15877841105_2026012316383240037.wav"
+      ],
+      "success": true
+    },
+    {
+      "timestamp": "2026-01-25 01:10:53",
+      "files_before": 0,
+      "files_after": 2,
+      "new_files_count": 2,
+      "new_files": [
+        "1769186528M-AsadBari_276-19188139555_202601170108186615.wav",
+        "1769188196Q-ShainaHalley_1034-15877841105_2026012316383240037.wav"
+      ],
+      "success": true
+    },
+    {
+      "timestamp": "2026-01-25 02:11:12",
+      "files_before": 0,
+      "files_after": 1,
+      "new_files_count": 1,
+      "new_files": [
+        "1769186528M-AsadBari_276-19188139555_202601170108186615.wav"
+      ],
+      "success": true
+    },
+    {
+      "timestamp": "2026-01-25 03:11:27",
+      "files_before": 0,
+      "files_after": 3,
+      "new_files_count": 3,
+      "new_files": [
+        "1769186299D-AsadBari_276-19188139555_2026012200511213467.wav",
+        "1769186528M-AsadBari_276-19188139555_202601170108186615.wav",
+        "1769188196Q-ShainaHalley_1034-15877841105_2026012316383240037.wav"
+      ],
+      "success": true
+    },
+    {
+      "timestamp": "2026-01-25 04:11:42",
+      "files_before": 0,
+      "files_after": 3,
+      "new_files_count": 3,
+      "new_files": [
+        "1769186299D-AsadBari_276-19188139555_2026012200511213467.wav",
+        "1769186528M-AsadBari_276-19188139555_202601170108186615.wav",
+        "1769188196Q-ShainaHalley_1034-15877841105_2026012316383240037.wav"
+      ],
+      "success": true
+    },
+    {
+      "timestamp": "2026-01-25 05:11:55",
+      "files_before": 0,
+      "files_after": 4,
+      "new_files_count": 4,
+      "new_files": [
+        "1769186299D-AsadBari_276-19188139555_2026012200511213467.wav",
+        "1769186528M-AsadBari_276-19188139555_202601170108186615.wav",
+        "1769186293L-AsadBari_276-19188139555_2026012300342516003.wav",
+        "1769188196Q-ShainaHalley_1034-15877841105_2026012316383240037.wav"
+      ],
+      "success": true
+    },
+    {
+      "timestamp": "2026-01-25 06:12:06",
+      "files_before": 0,
+      "files_after": 4,
+      "new_files_count": 4,
+      "new_files": [
+        "1769186299D-AsadBari_276-19188139555_2026012200511213467.wav",
+        "1769186528M-AsadBari_276-19188139555_202601170108186615.wav",
+        "1769186293L-AsadBari_276-19188139555_2026012300342516003.wav",
+        "1769188196Q-ShainaHalley_1034-15877841105_2026012316383240037.wav"
+      ],
+      "success": true
+    },
+    {
+      "timestamp": "2026-01-25 07:12:20",
+      "files_before": 0,
+      "files_after": 2,
+      "new_files_count": 2,
+      "new_files": [
+        "1769186528M-AsadBari_276-19188139555_202601170108186615.wav",
+        "1769188196Q-ShainaHalley_1034-15877841105_2026012316383240037.wav"
+      ],
+      "success": true
+    },
+    {
+      "timestamp": "2026-01-25 08:12:32",
+      "files_before": 0,
+      "files_after": 1,
+      "new_files_count": 1,
+      "new_files": [
+        "1769186528M-AsadBari_276-19188139555_202601170108186615.wav"
+      ],
+      "success": true
+    },
+    {
+      "timestamp": "2026-01-25 09:12:45",
+      "files_before": 0,
+      "files_after": 1,
+      "new_files_count": 1,
+      "new_files": [
+        "1769186528M-AsadBari_276-19188139555_202601170108186615.wav"
+      ],
+      "success": true
+    },
+    {
+      "timestamp": "2026-01-25 10:12:56",
+      "files_before": 0,
+      "files_after": 4,
+      "new_files_count": 4,
+      "new_files": [
+        "1769186299D-AsadBari_276-19188139555_2026012200511213467.wav",
+        "1769186528M-AsadBari_276-19188139555_202601170108186615.wav",
+        "1769186293L-AsadBari_276-19188139555_2026012300342516003.wav",
+        "1769188196Q-ShainaHalley_1034-15877841105_2026012316383240037.wav"
+      ],
+      "success": true
+    },
+    {
+      "timestamp": "2026-01-25 11:13:07",
+      "files_before": 0,
+      "files_after": 4,
+      "new_files_count": 4,
+      "new_files": [
+        "1769186299D-AsadBari_276-19188139555_2026012200511213467.wav",
+        "1769186528M-AsadBari_276-19188139555_202601170108186615.wav",
+        "1769186293L-AsadBari_276-19188139555_2026012300342516003.wav",
+        "1769188196Q-ShainaHalley_1034-15877841105_2026012316383240037.wav"
+      ],
+      "success": true
+    },
+    {
+      "timestamp": "2026-01-25 12:13:19",
+      "files_before": 0,
+      "files_after": 1,
+      "new_files_count": 1,
+      "new_files": [
+        "1769186528M-AsadBari_276-19188139555_202601170108186615.wav"
+      ],
+      "success": true
+    },
+    {
+      "timestamp": "2026-01-25 13:13:33",
+      "files_before": 0,
+      "files_after": 2,
+      "new_files_count": 2,
+      "new_files": [
+        "1769186528M-AsadBari_276-19188139555_202601170108186615.wav",
+        "1769188196Q-ShainaHalley_1034-15877841105_2026012316383240037.wav"
+      ],
+      "success": true
+    },
+    {
+      "timestamp": "2026-01-25 14:13:44",
+      "files_before": 0,
+      "files_after": 1,
+      "new_files_count": 1,
+      "new_files": [
+        "1769186528M-AsadBari_276-19188139555_202601170108186615.wav"
+      ],
+      "success": true
+    },
+    {
+      "timestamp": "2026-01-25 15:14:00",
+      "files_before": 0,
+      "files_after": 1,
+      "new_files_count": 1,
+      "new_files": [
+        "1769186528M-AsadBari_276-19188139555_202601170108186615.wav"
+      ],
+      "success": true
+    },
+    {
+      "timestamp": "2026-01-25 16:14:12",
+      "files_before": 0,
+      "files_after": 4,
+      "new_files_count": 4,
+      "new_files": [
+        "1769186299D-AsadBari_276-19188139555_2026012200511213467.wav",
+        "1769186528M-AsadBari_276-19188139555_202601170108186615.wav",
+        "1769186293L-AsadBari_276-19188139555_2026012300342516003.wav",
+        "1769188196Q-ShainaHalley_1034-15877841105_2026012316383240037.wav"
+      ],
+      "success": true
+    }
+  ]
+}
