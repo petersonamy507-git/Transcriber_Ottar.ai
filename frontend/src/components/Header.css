@@ -1,0 +1,100 @@
+.otter-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border-light);
+}
+
+.otter-header-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0.875rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+}
+
+.otter-logo {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  text-decoration: none;
+  color: var(--text-primary);
+  font-weight: 700;
+  font-size: 1.25rem;
+}
+
+.otter-logo-icon svg {
+  width: 32px;
+  height: 32px;
+}
+
+.otter-nav {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+}
+
+.otter-nav a {
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  transition: color 0.15s ease;
+}
+
+.otter-nav a:hover {
+  color: var(--text-primary);
+}
+
+.otter-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.btn-text {
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.btn-text:hover {
+  color: var(--text-primary);
+  background: var(--bg-subtle);
+}
+
+.btn-primary-sm {
+  background: var(--otter-blue);
+  color: white;
+  border: none;
+  font-size: 0.875rem;
+  font-weight: 600;
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+
+.btn-primary-sm:hover {
+  background: var(--otter-blue-dark);
+}
+
+@media (max-width: 768px) {
+  .otter-nav {
+    display: none;
+  }
+
+  .otter-header-actions .btn-text {
+    display: none;
+  }
+}

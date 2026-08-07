@@ -1,0 +1,36 @@
+.top-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 0.5rem 1rem;
+  background: #1a2332;
+  color: #cbd5e1;
+  font-size: 0.8125rem;
+  flex-shrink: 0;
+}
+
+.top-banner a {
+  color: #60a5fa;
+  text-decoration: none;
+}
+
+.top-banner a:hover {
+  text-decoration: underline;
+}
+
+.top-banner-btn {
+  background: transparent;
+  border: 1px solid #475569;
+  color: white;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  padding: 0.25rem 0.875rem;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.top-banner-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+}

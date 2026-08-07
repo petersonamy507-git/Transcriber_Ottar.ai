@@ -1,9 +1,10 @@
 
 ================================================================================
-Processing: audio3.mp3
+Processing: audio3.wav
 ================================================================================
 
-[  Conversion  ] File is already in MP3 format: audio3.mp3
+[  Conversion  ] Converting audio3.wav to MP3 format...
+[  Conversion  ] Successfully converted to: audio3.mp3
 
 [  Audio Info  ]
 Duration: 25.60 seconds
@@ -23,24 +24,31 @@ This (0.0 sec) is (4.3 sec) James (4.4 sec) Sanders, (4.8 sec) I'm (5.3 sec) sor
 
 
 [  Chunk 1 Summary  ]
-James Sanders apologizes for missing a call and promises to return it soon. Kyle then greets James, wishes him a happy Halloween, and informs him about the need to discuss marketing updates.
+A conversation between James Sanders and Kyle took place, where James apologized for missing a call and promised to get back to Kyle as soon as possible. The conversation also discussed marketing and updates that Kyle wanted to share with James.
 
 ==================================================
 [  Unified Conversation  ]
 ==================================================
-Person 1: This is James Sanders, I'm sorry I missed your call. I will get back to you as soon as possible. Thank you and have a wonderful day. Bye bye.  
-Person 2: Hey James, Kyle here. Happy Halloween. I hope you're doing well. I'm trying to reach you in regards to your marketing and I have to connect you with some updates, so please get back to me. Thank you.
+Person 1 (James): This is James Sanders, I'm sorry I missed your call.
+Person 2 (Kyle): Hey James, Kyle here. Happy Halloween.
+Person 1 (James): I hope you're doing well. I'm trying to reach you in regards to your marketing and I have to connect you with you about some stuff and updates so please get back to me.
+Person 1 (James): Thank you and have a wonderful day. Bye bye.
+Person 2 (Kyle): Hey James, Kyle here. Happy Halloween.
+Person 1 (James): I hope you're doing well. I'm trying to reach you in regards to your marketing and I have to connect you with you about some stuff and updates so please get back to me.
+Person 1 (James): Thank you.
 
 ==================================================
 [  FINAL SUMMARY  ]
 ==================================================
-During the conversation, James Sanders apologized for missing a call and assured Kyle that he would return it promptly. Kyle greeted James and wished him a happy Halloween before mentioning the importance of discussing marketing updates. The main focus of the conversation revolved around the need to address marketing strategies and updates. An action item was established to schedule a follow-up discussion to delve deeper into the marketing topics.
+Here is a comprehensive final summary of the conversation:
+
+James Sanders had an apology conversation with Kyle, where he expressed regret for missing a call and assured Kyle that he would respond as soon as possible. The discussion also touched on marketing-related updates that Kyle wanted to share with James, indicating that their conversation was focused on reconnecting and staying informed about each other's work.
 ==================================================
 
 [  Keyword Counts  ]
 No keywords found.
 
 ================================================================================
-Completed processing: audio3.mp3
+Completed processing: audio3.wav
 ================================================================================
 

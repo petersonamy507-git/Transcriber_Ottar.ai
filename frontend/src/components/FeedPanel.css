@@ -1,0 +1,11 @@
+.feed-panel {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  background: #fafafa;
+}
+
+.feed-content {
+  padding: 0 1.25rem 2rem;
+  max-width: 720px;
+}

@@ -1,10 +1,9 @@
 
 ================================================================================
-Processing: audio6.wav
+Processing: audio6.mp3
 ================================================================================
 
-[  Conversion  ] Converting audio6.wav to MP3 format...
-[  Conversion  ] Successfully converted to: audio6.mp3
+[  Conversion  ] File is already in MP3 format: audio6.mp3
 
 [  Audio Info  ]
 Duration: 115.71 seconds
@@ -29,46 +28,41 @@ sec) you (76.9 sec) gotta (77.3 sec) do (77.5 sec) is (77.7 sec) just (77.8 sec)
 
 
 [  Chunk 1 Summary  ]
-The conversation involves Person 1, Brenna, returning a call to Person 2, Moses, who had a vet emergency and no money. They discuss handling the situation on Monday, and Brenna emphasizes the need for communication in emergencies related to finances.
+A conversation took place between Moses and Brenna, where Moses left a voicemail for Brenna stating that he had a vet emergency and was unable to return the call due to not having money at the time. Brenna listened to the voicemail and expressed concern about the situation. They discussed the possibility of taking care of the issue on Monday, with Moses asking Brenna to let him know if anything comes up.
 
 [  Chunk 2 Summary  ]
-The conversation involves making plans to connect on Monday despite potential busy schedules. Person 2 reassures Person 1 that they will find a way to communicate, expressing gratitude and wishing each other a good weekend before saying goodbye.
+The conversation involves discussing a meeting on Monday, with one person having a busy schedule and the other agreeing to touch base on that day. The speaker confirms finding phone time whenever possible and plans to catch up.
 
 ==================================================
 [  Unified Conversation  ]
 ==================================================
-Person 1: Hello, yeah hi I'm Brenna.  
-Person 2: Hi Moses, yeah I got your voicemail so returning a call back.  
-Person 1: I didn't leave a voicemail, it's not a message.  
-Person 2: Oh yeah, I guess a message, yes so yeah what happened?  
-Person 1: Well, I had a vet emergency so I have no money right now. I couldn't even charge $30 a minute ago.  
-Person 2: Oh, is everything okay?  
-Person 1: Yeah, it will be.  
-Person 2: It will be?  
-Person 1: Yeah, it will be.  
-Person 2: Alright, we'll take care of that on Monday, sorry. Would that be okay?  
-Person 1: Yeah, we'll try on Monday.  
-Person 2: Okay. Just say the word to me, you know, because I should be notified so I can handle things accordingly with my finances, you know. This is an emergency.  
-Person 1: I didn't know to tell you anything.  
-Person 2: No, as you told me right now, so I have a valid reason to communicate.  
-Person 1: Okay, so anything happens down the road you know all.
-Person 1: Okay, good.  
-Person 2: Alright, so I'll get in touch with you on Monday.  
-Person 1: Yeah, I may be having a very busy schedule on Monday, okay.  
-Person 2: Well, whenever you can find a phone and if I'm busy, I'll call you back and we'll hook up on Monday, we will, okay.  
-Person 1: All right, sure, thank you, enjoy the weekend.  
-Person 2: All right, you have a good weekend, okay, bye.
+Person 1 (Brenna): hello
+Person 2 (Moses): yeah hi I'm Brenna hi
+Person 1 (Brenna): yeah I got your voicemail so returning a call back I didn't leave a message it's not a message oh yeah I guess a message yes so what happened?
+Person 2 (Moses): Well I had a vet emergency so I have no money right now. I couldn't even charge $30 a minute ago.
+Person 1 (Brenna): Oh, is everything okay? Yeah, it will be. It will be?
+Person 2 (Moses): Yeah, it will be. Alright, we'll take care of that on Monday, sorry. Would that be okay?
+Person 1 (Brenna): Yeah, we'll try on Monday.
+Person 1 (Brenna): Just say the word to me, you know, because I should be notified so I can handle the things accordingly with my finances, you know. This is an emergency. I didn't know to tell you anything. No, as you told me right now, so I have a valid reason to communicate.
+Person 1 (Brenna): Okay, so anything happens down the road you know all
+Person 2 (Moses):
+Person 1: gotta do is just say the word and I'll see what I can do on that.
+Person 2: Okay good.
+Person 1: Alright so I'll get in touch with you on Monday and yeah I may be having a very busy schedule on Monday okay.
+Person 2: Okay well whenever you can find phone time and if I'm busy I'll call you back and we'll hook up on Monday we will okay all right sure thank you enjoy the weekend all right you have a good weekend okay bye
 
 ==================================================
 [  FINAL SUMMARY  ]
 ==================================================
-In the conversation between Person 1 (Brenna) and Person 2 (Moses), they discussed a vet emergency that Moses had with no money available. Brenna emphasized the importance of communication in such financial emergencies and planned to address the situation on Monday. Despite potential busy schedules, they reassured each other of finding a way to connect on Monday, expressing gratitude and well wishes for the weekend before ending the call. The main focus was on addressing the vet emergency situation and ensuring open communication regarding financial matters in emergencies.
+Here is a comprehensive final summary of the entire conversation:
+
+Moses had an unexpected vet emergency, which prevented him from following up with Brenna regarding some issue they had previously discussed. In his voicemail message, Moses explained that he was temporarily cash-strapped and asked for Brenna's flexibility in addressing the situation. They agreed to touch base on Monday, with Moses suggesting that Brenna let him know if anything comes up before then. This meeting was initially intended to address the issue they were discussing, but it appears that their focus shifted to rescheduling a phone call instead. The conversation ended with both parties confirming that they would catch up on Monday and make necessary arrangements.
 ==================================================
 
 [  Keyword Counts  ]
 End : 2
 
 ================================================================================
-Completed processing: audio6.wav
+Completed processing: audio6.mp3
 ================================================================================
 

@@ -34,52 +34,68 @@ Chunk 3:
 
 
 [  Chunk 1 Summary  ]
-A person named Richard is contacted by someone needing codes from social media accounts like Instagram and Facebook. The requester plans to send the codes through email to Richard. The conversation ends with a brief confirmation and assurance of sending the required information.
+The conversation involves a social media marketing guy trying to reach Richard to send him codes from Instagram, Facebook, and other platforms. The discussion is about sharing the codes via email or text message.
 
 [  Chunk 2 Summary  ]
-The conversation involves Person 1 informing Person 2 about receiving an SMS code from Instagram. Person 1 reads out the code to Person 2, who confirms it. Person 2 then requests assistance with another account, and they finalize their discussion about account maintenance.
+A person is trying to verify an account holder's identity on Instagram by sending a verification code via SMS. The conversation involves discussing the code and confirming the account holder's details, including their date of birth.
 
 [  Chunk 3 Summary  ]
-The conversation is brief and involves one person expressing thanks and saying goodbye to another person in a caring manner.
+The conversation appears to be a simple farewell exchange between two people, with one person expressing gratitude and the other responding in kind.
 
 ==================================================
 [  Unified Conversation  ]
 ==================================================
-Person 1: Hello?  
-Person 2: Hello there Richard, how are you?  
-Person 1: Good, how you doing?  
-Person 2: I'm doing good. So I just need a couple of minutes actually if you're available. I'm trying to reach your social media account.  
-Person 1: You will send me the codes from Instagram, Facebook, and stuff. So you should just tell me what those are again. Okay?  
-Person 2: How are they getting to me by email or what?  
-Person 1: The email, yes. So I'm going to use your email which is going to be the current one, article 777, and the same number 280. So I'm going to use that for you in Instagram, okay?  
-Person 2: Okay. Should I hold on now or are you just alerting me?  
-Person 1: Just hold on for a minute. Okay.  
-Person 2: Okay. So I'll just let you know whenever I send it.  
-Person 1: Okay, sure. Thank you.  
-Person 2: No problem. Okay.
-Person 1: Okay, so Richard, are you there?  
-Person 2: Yeah, I'm here. I got an SMS message on your number from Instagram so there's a code over there.  
-Person 1: Let me grab it. I'll tell you, hold on. It says 0-7-3-5-2-6-0-7-3. 526. 073526.  
-Person 2: OK. All right?  
-Person 1: Yep. All right. Should I hold on for something else, or you'll get back?  
-Person 2: Yeah, I need one more account. I just want to get everything done. It's only one time. I'll hold on sure, no problem.  
-Person 1: Yeah. Okay.  
-Person 2: Okay. Okay. What's your date of birth?  
-Person 1: My date of birth? 7-26-51. 7-26-51. Right.  
-Person 2: I don't know. Yep. Alright, so I think, yeah, in the meantime, I can make Facebook by myself, so I don't need to go for that.  
-Person 1: Okay. And yeah, so that's all. First we'll maintain the account and then try to go ahead.  
-Person 2: Okay. Sounds good. Alright. Anything else you want to add to me?  
-Person 1: No, that's it. Okay.
-Person 1: Thanks, baby.  
-Person 1: Thanks again.  
-Person 1: Take care.  
-Person 1: Bye.  
+Person 1: Hello?
+Person 2: Hello (2.3 sec) there
+Person 1: (2.6 sec) Richard,
+Person 2: (2.9 sec) how (2.9 sec) are (3.0 sec) you?
+Person 1: (3.1 sec) Good,
+Person 2: (4.4 sec) how (4.5 sec) you (4.7 sec) doing? (4.7 sec)
+Person 1: (5.9 sec) I'm (6.1 sec) doing (6.6 sec) good.
+Person 2: (7.4 sec) So (7.5 sec) I (7.6 sec) just (7.8 sec) need (7.8 sec) a (8.1 sec) couple (8.2 sec) of (8.5 sec) minutes (8.6 sec) actually (9.3 sec)
+Person 1: (10.0 sec) if (10.1 sec) you're (10.1 sec) available.
+Person 2: (10.8 sec) I'm (10.8 sec) trying (11.1 sec) to (11.4 sec) reach (11.7 sec) your (11.8 sec) social (12.0 sec) media (12.2 sec) account.
+Person 2: (14.6 sec) Social (14.6 sec) media (14.7 sec) marketing (15.0 sec) guy.
+Person 1: (15.8 sec) So (15.9 sec) you (16.5 sec) will (16.7 sec) send (16.8 sec) me (17.0 sec) the (17.1 sec) codes (17.2 sec) from (17.6 sec) Instagram, (17.8 sec) Facebook (18.5 sec)
+Person 1: (19.6 sec) and (19.9 sec) stuff.
+Person 2: (20.1 sec) So (20.3 sec) you (20.5 sec) should (20.9 sec) just (20.9 sec) tell (21.0 sec) me (21.3 sec) what (21.6 sec)
+Person 1: (21.7 sec) those (22.1 sec) are (22.2 sec) again.
+Person 2: (23.1 sec) Okay? (24.7 sec)
+Person 1: (24.8 sec) how (26.0 sec) are (26.2 sec) they (26.7 sec) getting (27.2 sec) to (26.9 sec) me (27.4 sec) by (27.9 sec)
+Person 1: (29.4 sec) the (29.6 sec) email (30.0 sec) yes (30.1 sec) so
+Person 1: (30.8 sec) I'm (31.0 sec) going (31.1 sec) to (31.4 sec) use (31.5 sec) your (31.7 sec) email (32.1 sec)
+Person 2: (32.7 sec) which (32.9 sec) is (32.9 sec) going (33.0 sec) to (33.2 sec) be (33.3 sec) the (34.0 sec)
+Person 1: (34.2 sec) current (34.2 sec) one (34.8 sec) the (35.3 sec) article (36.5 sec) 777 (38.5 sec)
+Person 1: (38.9 sec) and (39.3 sec) the (39.7 sec) same (40.1 sec) number (42.4 sec) 280 (42.8 sec)
+Person 2: (45.1 sec) so (45.6 sec) I'm (45.5 sec) going (45.8 sec) to (46.0 sec) use (46.0 sec) that (46.1 sec)
+Person 1: (46.4 sec) for (46.9 sec) you (46.5 sec) in (46.9 sec) Instagram (47.1 sec)
+Person 2: (48.3 sec) okay
+Person 1: (48.4 sec) so (49.4 sec) I'll (49.5 sec) be (49.5 sec) looking (49.
+Person 1 (Account Holder): Yeah, I'm here.
+Person 2 (Representative): Alright, so Richard, are you there?
+Richard (Account Holder): Yeah, I'm here. I got an SMS message on your number from Instagram so there's a code over there.
+Representative: Okay let me grab it. I'll tell you, hold on.
+It says 0-7-3-5-2-6-0-7-3. 526. 073526. OK.
+Account Holder: All right?
+Yep. All right. Should I hold on for something else, or you'll get back?
+Yeah. I need one more account. Yeah. Just want to get everything done. It's only one time. I'll hold on sure no problem.
+Account Holder: Okay. Okay. What's your date of birth?
+My date of birth? 7-26-51. 7-26-51. Right. OK.
+Person 1 (Account Holder): I don't know. Yep. Alright, so in the meantime, I can make Facebook by myself, so I don't need to go for that.
+Okay. And yeah, so that's all. First we'll maintain the account and then try to go ahead. Okay. Sounds good. Alright. Anything else you want to add to me?
+No, that's it.
+Person 1: Thanks, baby.
+Person 2: Thanks again.
+Person 1: Take care.
+Person 2: Bye.
 Person 1: Bye-bye.
 
 ==================================================
 [  FINAL SUMMARY  ]
 ==================================================
-Richard is contacted by someone needing codes from social media accounts like Instagram and Facebook, with plans to send the codes through email. In another part of the conversation, Person 1 informs Person 2 about receiving an SMS code from Instagram, which is then confirmed. Person 2 requests assistance with another account, leading to a discussion about account maintenance. The conversation wraps up with expressions of gratitude and a caring goodbye.
+Here is a comprehensive final summary that captures the entire conversation:
+
+Initially, a social media marketing professional attempted to reach Richard to send him codes from various platforms, including Instagram, Facebook, and others. However, the discussion shifted towards sharing these codes via email or text message. Meanwhile, on a separate thread, an individual was trying to verify an account holder's identity on Instagram by sending a verification code via SMS, confirming their details such as date of birth. The conversation then took a more personal turn with two individuals exchanging farewells, with one expressing gratitude and the other responding in kind.
 ==================================================
 
 [  Keyword Counts  ]
