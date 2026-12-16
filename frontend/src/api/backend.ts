@@ -22,6 +22,30 @@ export interface LogResponse {
 
 export interface HealthResponse {
   status: string
+  auth_required: boolean
+}
+
+export interface LoginResponse {
+  token: string
+  token_type: string
+  expires_in: number
+}
+
+// Kept in memory only: reloading the page asks for the password again
+let authToken: string | null = null
+let onUnauthorized: () => void = () => {}
+
+export function setUnauthorizedHandler(handler: () => void) {
+  onUnauthorized = handler
+}
+
+export async function login(username: string, password: string) {
+  const result = await backendRequest<LoginResponse>('POST', '/api/login', {
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username, password }),
+  })
+  if (result.data) authToken = result.data.token
+  return result
 }
 
 function getBaseUrl(): string {
@@ -40,15 +64,25 @@ async function backendRequest<T>(
   const url = `${base}${path}`
 
   const controller = new AbortController()
-  const timeoutId = window.setTimeout(() => controller.abort(), 10000)
+  // Stop can take more than 10 seconds
+  const timeoutId = window.setTimeout(() => controller.abort(), 20000)
+
+  const headers = new Headers(init?.headers)
+  if (authToken) headers.set('Authorization', `Bearer ${authToken}`)
 
   try {
     const response = await fetch(url, {
       method,
       ...init,
+      headers,
       signal: controller.signal,
     })
     window.clearTimeout(timeoutId)
+
+    if (response.status === 401 && path !== '/api/login') {
+      authToken = null
+      onUnauthorized()
+    }
 
     if (!response.ok) {
       return { data: null, error: `Request failed (${response.status})` }

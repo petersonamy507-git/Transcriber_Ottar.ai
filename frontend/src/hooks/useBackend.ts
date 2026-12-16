@@ -3,6 +3,8 @@ import {
   checkHealth,
   getLog,
   getStatus,
+  login,
+  setUnauthorizedHandler,
   startProcessing,
   stopProcessing,
 } from '../api/backend'
@@ -16,6 +18,7 @@ export function useBackend() {
   const [error, setError] = useState<string | null>(null)
   const [actionMessage, setActionMessage] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
+  const [needsLogin, setNeedsLogin] = useState(false)
   const pollRef = useRef<number | null>(null)
 
   const refreshHealth = useCallback(async () => {
@@ -100,7 +103,25 @@ export function useBackend() {
     setLoading(false)
   }, [refreshStatusAndLog, stopPolling])
 
+  const handleLogin = useCallback(
+    async (username: string, password: string) => {
+      const { data } = await login(username, password)
+      if (!data) return false
+      setNeedsLogin(false)
+      setError(null)
+      if (await refreshStatusAndLog()) startPolling()
+      return true
+    },
+    [refreshStatusAndLog, startPolling],
+  )
+
   useEffect(() => {
+    // With login on, the first protected request returns 401 and shows the form
+    setUnauthorizedHandler(() => {
+      stopPolling()
+      setNeedsLogin(true)
+    })
+
     void (async () => {
       await refreshHealth()
       const isRunning = await refreshStatusAndLog()
@@ -117,6 +138,8 @@ export function useBackend() {
     error,
     actionMessage,
     loading,
+    needsLogin,
+    handleLogin,
     handleStart,
     handleStop,
     refreshHealth,

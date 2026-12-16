@@ -1,3 +1,7 @@
+import os
+from env_loader import load_env
+
+load_env()
 from transformers import WhisperForConditionalGeneration, WhisperProcessor
 import torch
 from pydub import AudioSegment
@@ -77,7 +81,7 @@ for keyword, count in keyword_counts.items():
 
 # Groq API setup
 groq_url = "https://api.groq.com/openai/v1/models"
-api_key = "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"  # Your API Key
+api_key = os.getenv("GROQ_API_KEY", "")  # set GROQ_API_KEY in .env or the terminal
 headers = {
     "Authorization": f"Bearer {api_key}",
     "Content-Type": "application/json"

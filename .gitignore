@@ -3,3 +3,7 @@ __pycache__
 .env
 
 
+
+voices_failed/
+voices_done/
+tmp_uploads/

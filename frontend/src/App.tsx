@@ -4,6 +4,7 @@ import { TopBar } from './components/TopBar'
 import { FeedPanel } from './components/FeedPanel'
 import { RightPanel } from './components/RightPanel'
 import { useBackend } from './hooks/useBackend'
+import { LoginForm } from './components/LoginForm'
 import './App.css'
 import './components/FeedPanel.css'
 
@@ -16,7 +17,11 @@ function App() {
     loading,
     handleStart,
     handleStop,
+    needsLogin,
+    handleLogin,
   } = useBackend()
+
+  if (needsLogin) return <LoginForm onLogin={handleLogin} />
 
   return (
     <div className="app">

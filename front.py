@@ -5,22 +5,53 @@ Run backend:  uvicorn backend:app --host 0.0.0.0 --port 8000
 Run frontend: streamlit run front.py
 """
 import html
+import os
 import time
 import streamlit as st
 import requests
 
-# Backend URL (same machine by default)
-DEFAULT_BACKEND = "http://127.0.0.1:8000"
+# Backend URL (same machine by default). Set BACKEND_URL to use another address or port.
+DEFAULT_BACKEND = os.getenv("BACKEND_URL", "http://127.0.0.1:8000")
 
 
 def backend_request(method: str, path: str, **kwargs) -> requests.Response | None:
     base = st.session_state.get("backend_url", DEFAULT_BACKEND).strip().rstrip("/")
     url = f"{base}{path}"
+    headers = {}
+    if st.session_state.get("token"):
+        headers["Authorization"] = f"Bearer {st.session_state['token']}"
     try:
-        return requests.request(method, url, timeout=10, **kwargs)
+        # Stop can take more than 10 seconds
+        response = requests.request(method, url, timeout=20, headers=headers, **kwargs)
     except requests.RequestException as e:
         st.error(f"Backend request failed: {e}")
         return None
+    if response.status_code == 401 and path != "/api/login" and st.session_state.get("token"):
+        del st.session_state["token"]
+        st.rerun()
+    return response
+
+
+def require_login():
+    """Show the login form and stop the page until the user has a token."""
+    health = backend_request("GET", "/api/health")
+    if not (health and health.ok and health.json().get("auth_required")):
+        return
+    if st.session_state.get("token"):
+        return
+    with st.form("login"):
+        username = st.text_input("Username", value="admin")
+        password = st.text_input("Password", type="password")
+        if st.form_submit_button("Log in"):
+            r = backend_request(
+                "POST", "/api/login", json={"username": username, "password": password}
+            )
+            if r is not None and r.ok:
+                st.session_state["token"] = r.json()["token"]
+                st.rerun()
+            else:
+                st.error("Login failed")
+    st.stop()
 
 
 def main():
@@ -51,6 +82,8 @@ def main():
         '<p class="sub-header"> <code>voices</code> folder have the audio files to transcribe. </p>',
         unsafe_allow_html=True,
     )
+
+    require_login()
 
     # Sidebar
     with st.sidebar:

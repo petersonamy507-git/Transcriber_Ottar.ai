@@ -1,8 +1,12 @@
+import os
+from env_loader import load_env
+
+load_env()
 import requests
 
 # Groq API endpoint to fetch available models
 groq_url = "https://api.groq.com/openai/v1/models"
-api_key = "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"  # Your API Key
+api_key = os.getenv("GROQ_API_KEY", "")  # set GROQ_API_KEY in .env or the terminal
 
 # Headers for authentication
 headers = {

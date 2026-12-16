@@ -1,4 +1,10 @@
 import os
+import warnings
+
+# TRANSFORMERS_CACHE is set in Windows and points to the folder that holds the
+# Whisper model. Removing it would download the model again, so only hide the warning.
+warnings.filterwarnings("ignore", message=".*TRANSFORMERS_CACHE.*")
+
 import openai
 import requests
 import torch
@@ -14,9 +20,19 @@ import librosa
 import soundfile as sf
 from pydub import AudioSegment
 import whisperx
+import re
+from env_loader import load_env
+
+load_env()
+
+
+class AIStepError(Exception):
+    """An OpenAI step failed."""
+
 
 # Set up OpenAI API key
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "").strip()
+OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-4o-mini").strip()  # gpt-3.5-turbo is not available to this key
 
 try:
     if OPENAI_API_KEY:
@@ -34,6 +50,12 @@ os.makedirs(DOCFILES_DIR, exist_ok=True)
 # Create temp directory for converted files
 TEMP_DIR = r"D:\Audio-2\temp_converted"
 os.makedirs(TEMP_DIR, exist_ok=True)
+
+# Audio that failed is kept here, with a report (<name>.txt), until it is retried
+FAILED_DIR = r"D:\Audio-2\voices_failed"
+os.makedirs(FAILED_DIR, exist_ok=True)
+ARCHIVE_DIR = r"D:\Audio-2\voices_done"  # processed audio is kept here for playback
+os.makedirs(ARCHIVE_DIR, exist_ok=True)
 
 def convert_to_mp3(audio_path, output_buffer):
     """
@@ -89,14 +111,42 @@ def convert_to_mp3(audio_path, output_buffer):
         # Return original path if conversion fails
         return audio_path
 
+# A stalled connection used to wait 10 minutes (the library default) and then fail
+# the whole file. Wait a shorter time and try again for temporary problems.
+OPENAI_TIMEOUT = int(os.getenv("OPENAI_TIMEOUT", "90"))   # seconds to wait for one answer
+OPENAI_RETRIES = int(os.getenv("OPENAI_RETRIES", "4"))    # tries before giving up
+
+
+def _worth_retrying(error) -> bool:
+    """Timeouts, dropped connections, rate limits and server errors are temporary.
+    A wrong key or a bad request will fail again, so those are not retried."""
+    status = getattr(error, "http_status", None)
+    if status is not None:
+        return status in (408, 409, 429) or status >= 500
+    return True  # no HTTP answer at all: a network problem
+
+
+def chat_completion(**kwargs):
+    """openai.ChatCompletion.create with a timeout and retries with growing waits."""
+    for attempt in range(1, OPENAI_RETRIES + 1):
+        try:
+            return openai.ChatCompletion.create(request_timeout=OPENAI_TIMEOUT, **kwargs)
+        except Exception as error:
+            if attempt == OPENAI_RETRIES or not _worth_retrying(error):
+                raise
+            wait = min(60, 5 * 2 ** (attempt - 1))  # 5, 10, 20, 40, 60 seconds
+            print(f"[  AI  ] {type(error).__name__}: trying again in {wait}s (attempt {attempt} of {OPENAI_RETRIES})", flush=True)
+            time.sleep(wait)
+
+
 # Function to generate dummy content using OpenAI's API
 def generate_dummy_content(prompt: str, max_tokens: int = 400) -> str:
     """Generates short placeholder content using OpenAI's model."""
     if not openai:
         return f"[LOCAL PLACEHOLDER]\n{prompt[:400]}..."
     try:
-        resp = openai.ChatCompletion.create(
-            model="gpt-3.5-turbo",  # Model to use
+        resp = chat_completion(
+            model=OPENAI_MODEL,
             messages=[
                 {"role": "system", "content": "You create short placeholder content for files (code, reports, etc.)."},
                 {"role": "user", "content": prompt},
@@ -261,11 +311,11 @@ def process_chunk(chunk, chunk_num, total_chunks):
     """
 
     if not openai:
-        return "[No OpenAI API key - cannot process chunk]"
-    
+        raise AIStepError("OPENAI_API_KEY is not set")
+
     try:
-        response = openai.ChatCompletion.create(
-            model="gpt-3.5-turbo",
+        response = chat_completion(
+            model=OPENAI_MODEL,
             messages=[
                 {"role": "system", "content": "You are an assistant that converts text to structured dialogue."},
                 {"role": "user", "content": prompt},
@@ -275,13 +325,13 @@ def process_chunk(chunk, chunk_num, total_chunks):
         )
         return response.choices[0].message["content"].strip()
     except Exception as e:
-        return f"[Error processing chunk: {str(e)}]"
+        raise AIStepError(str(e)) from e
 
 def generate_final_summary(summaries):
     """Generate one final summary from all chunk summaries."""
     if not openai:
-        return "[No OpenAI API key - cannot generate final summary]"
-    
+        raise AIStepError("OPENAI_API_KEY is not set")
+
     all_summaries = "\n".join([f"Part {i+1}: {s}" for i, s in enumerate(summaries)])
     prompt = f"""
     You are given multiple summaries from different parts of the same conversation. 
@@ -301,8 +351,8 @@ def generate_final_summary(summaries):
     """
     
     try:
-        response = openai.ChatCompletion.create(
-            model="gpt-3.5-turbo",
+        response = chat_completion(
+            model=OPENAI_MODEL,
             messages=[
                 {"role": "system", "content": "You are an assistant that creates comprehensive summaries from multiple partial summaries."},
                 {"role": "user", "content": prompt},
@@ -312,12 +362,24 @@ def generate_final_summary(summaries):
         )
         return response.choices[0].message["content"].strip()
     except Exception as e:
-        return f"[Error generating final summary: {str(e)}]"
+        raise AIStepError(str(e)) from e
 
 def count_keywords(transcription, keywords):
+    """
+    Count whole words and phrases, ignoring case. Pass text without timestamps.
+    Keywords that differ only in capitals or spaces are counted once.
+    """
+    text = transcription.lower()
     word_count = {}
-    for word in keywords:
-        word_count[word] = transcription.lower().count(word.lower())
+    seen = set()
+    for keyword in keywords:
+        label = keyword.strip()
+        key = label.lower()
+        if not key or key in seen:
+            continue
+        seen.add(key)
+        phrase = r"\s+".join(re.escape(part) for part in key.split())
+        word_count[label] = len(re.findall(rf"(?<!\w){phrase}(?!\w)", text))
     return word_count
 
 # List of keywords to search for
@@ -326,7 +388,7 @@ keywords = [
     'Better Business Bureau ', 'Cancel ', 'Case ', 'Change Of Mind ', 'Cheat ', 'Cops ',
     'Chargeback ', 'Court ', 'Credit Card Company ', 'Delay ', 'Discontinue ', 'Dispute ', 'Fake ',
     'Full Refund ', 'Give return ', 'Law ', 'lawsuit ', 'Lawyer ', 'Legal ', 'Lie ', 'Miscommunicated ',
-    'Misunderstand ', 'Money back ', 'Not Authorized ', 'Not Interseted ', 'Pathetic ', 'Payback ',
+    'Misunderstand ', 'Money back ', 'Not Authorized ', 'Not Interested ','Pathetic ', 'Payback ',
     'Pissed off ', 'Police ', 'Return ', 'Ripped off ', 'Sad ', 'Scam ', 'Shit ', 'Shutdown ', 'Steal ',
     'Stop ', 'Stuck ', 'Terminate ', 'Unlawful ', 'Upset ', 'Worst ', 'Wrong ', 'Sue ', 'Inoviotech ',
     'indian ', 'Pakistan ', 'update ', 'messed up ', 'mishandle ', 'screw up ', 'legitimate ', 'bogus ',
@@ -353,7 +415,7 @@ keywords = [
 ]
 
 def process_audio_file(audio_path, output_buffer):
-    """Process a single audio file and write output to buffer."""
+    """Process a single audio file and write output to buffer. Returns True on success."""
     audio_filename = os.path.basename(audio_path)
     audio_name = os.path.splitext(audio_filename)[0]
     
@@ -526,7 +588,7 @@ def process_audio_file(audio_path, output_buffer):
         print(final_transcription[:200] + "..." if len(final_transcription) > 200 else final_transcription)
         
         # Calculate the number of words in the transcription
-        word_count = count_words(final_transcription)
+        word_count = count_words(final_transcription_text)  # without timestamps
         output_buffer.write(f"[  Word Count  ]: {word_count} words\n\n")
         print(f"[  Word Count  ]: {word_count} words")
         
@@ -547,12 +609,17 @@ def process_audio_file(audio_path, output_buffer):
         chunk_conversations = []
         chunk_summaries = []
         total_chunks = len(chunks)
-        
+        ai_error = None
+
         for i, chunk in enumerate(chunks):
             print(f"Processing chunk {i + 1}/{total_chunks} with OpenAI...")
-            processed_chunk = process_chunk(chunk, i + 1, total_chunks)
+            try:
+                processed_chunk = process_chunk(chunk, i + 1, total_chunks)
+            except AIStepError as e:
+                ai_error = str(e)
+                break  # keep the transcript; the whole file can be retried
             conversation_parts.append(processed_chunk)
-            
+
             # Extract summary and conversation from processed chunk
             if "**Summary:**" in processed_chunk and "**Conversation:**" in processed_chunk:
                 # Extract summary
@@ -569,7 +636,10 @@ def process_audio_file(audio_path, output_buffer):
                 conversation_start = processed_chunk.find("**Conversation:**") + len("**Conversation:**")
                 chunk_conversation = processed_chunk[conversation_start:].strip()
                 chunk_conversations.append(chunk_conversation)
-        
+            else:
+                # Unexpected reply format: keep the text instead of dropping it
+                chunk_conversations.append(processed_chunk)
+
         # Combine all conversations into one continuous output
         unified_conversation = "\n".join(chunk_conversations)
         
@@ -582,18 +652,24 @@ def process_audio_file(audio_path, output_buffer):
         print("\n[  Unified Conversation  ] - Generated")
         
         # Generate and print the final consolidated summary
-        if chunk_summaries:
+        final_summary = None
+        if chunk_summaries and not ai_error:
+            try:
+                final_summary = generate_final_summary(chunk_summaries)
+            except AIStepError as e:
+                ai_error = str(e)
+
+        if final_summary:
             output_buffer.write("\n" + "="*50 + "\n")
             output_buffer.write("[  FINAL SUMMARY  ]\n")
             output_buffer.write("="*50 + "\n")
-            final_summary = generate_final_summary(chunk_summaries)
             output_buffer.write(final_summary + "\n")
             output_buffer.write("="*50 + "\n")
-            
+
             print("[  FINAL SUMMARY  ] - Generated")
-        
+
         # Count the occurrences of each keyword in the transcription
-        keyword_counts = count_keywords(final_transcription, keywords)
+        keyword_counts = count_keywords(final_transcription_text, keywords)
         
         # Print the keyword counts
         output_buffer.write("\n[  Keyword Counts  ]\n")
@@ -607,7 +683,11 @@ def process_audio_file(audio_path, output_buffer):
             output_buffer.write("No keywords found.\n")
         
         print("[  Keyword Counts  ] - Completed")
-        
+
+        if ai_error:
+            # One line, so the API can read it
+            raise AIStepError("AI step failed: " + " ".join(ai_error.split()))
+
         output_buffer.write(f"\n{'='*80}\n")
         output_buffer.write(f"Completed processing: {audio_filename}\n")
         output_buffer.write(f"{'='*80}\n\n")
@@ -623,7 +703,9 @@ def process_audio_file(audio_path, output_buffer):
                 print(f"[  Cleanup  ] Removed temporary converted file: {os.path.basename(mp3_audio_path)}\n")
             except Exception as cleanup_error:
                 print(f"[  Cleanup  ] Warning: Could not remove temporary file: {cleanup_error}\n")
-        
+
+        return True
+
     except Exception as e:
         error_msg = f"Error processing {audio_filename}: {str(e)}\n"
         output_buffer.write(error_msg)
@@ -635,6 +717,41 @@ def process_audio_file(audio_path, output_buffer):
                 os.remove(mp3_audio_path)
             except:
                 pass
+
+        return False
+
+def archive_audio(audio_path):
+    """Move processed audio to voices_done so the frontend can still play it.
+    If a copy is already there (the hourly download brought it back), drop the duplicate."""
+    destination = os.path.join(ARCHIVE_DIR, os.path.basename(audio_path))
+    try:
+        os.chmod(audio_path, stat.S_IWRITE)
+    except OSError:
+        pass
+    if os.path.exists(destination):
+        os.remove(audio_path)
+    else:
+        os.replace(audio_path, destination)
+
+
+def get_failed_files():
+    """Names of files that failed and are waiting to be retried."""
+    return {
+        os.path.splitext(file)[0]
+        for file in os.listdir(FAILED_DIR)
+        if file.lower().endswith('.txt')
+    }
+
+def keep_failed_file(audio_path, audio_name, report):
+    """Save the report and move the audio out of the queue. Nothing is deleted."""
+    # Report first: its presence stops the file from being processed again
+    with open(os.path.join(FAILED_DIR, f"{audio_name}.txt"), 'w', encoding='utf-8') as f:
+        f.write(report)
+    try:
+        os.replace(audio_path, os.path.join(FAILED_DIR, os.path.basename(audio_path)))
+        print(f"[  Failed  ] Audio kept in voices_failed: {os.path.basename(audio_path)}\n")
+    except OSError as e:
+        print(f"[  Failed  ] Audio left in voices folder, could not move it: {e}\n")
 
 def get_processed_files():
     """Get set of audio file names (without extension) that have already been processed."""
@@ -685,8 +802,8 @@ def cleanup_processed_files(voices_folder):
                     except:
                         pass
                     
-                    os.remove(audio_path)
-                    print(f"[  Cleanup  ] Deleted: {audio_file} (doc file exists)")
+                    archive_audio(audio_path)
+                    print(f"[  Cleanup  ] Archived: {audio_file} (doc file exists)")
                     deleted_count += 1
             except PermissionError:
                 print(f"[  Cleanup  ] Permission denied: {audio_file} (will retry later)")
@@ -701,7 +818,9 @@ def cleanup_processed_files(voices_folder):
     return deleted_count
 
 # Main execution: Process all audio files from voices folder
-voices_folder = "voices"
+# Absolute path next to this script, so the folder is the same however the script
+# is started (the API's file list reads the same folder).
+voices_folder = os.path.join(os.path.dirname(os.path.abspath(__file__)), "voices")
 if not os.path.exists(voices_folder):
     print(f"Error: '{voices_folder}' folder not found!")
     sys.exit(1)
@@ -766,10 +885,15 @@ while True:
     
     # Filter out files that have already been processed
     audio_files = []
+    failed_files = get_failed_files()
     for audio_path in all_audio_files:
         audio_filename = os.path.basename(audio_path)
         audio_name = os.path.splitext(audio_filename)[0]
-        
+
+        if audio_name in failed_files:
+            # For example, downloaded again by s_voice.py. Wait for a retry.
+            continue
+
         if audio_name not in processed_files:
             audio_files.append(audio_path)
         else:
@@ -777,6 +901,10 @@ while True:
             total_skipped += 1
     
     if not audio_files:
+        waiting = [os.path.basename(p) for p in all_audio_files
+                   if os.path.splitext(os.path.basename(p))[0] in failed_files]
+        if waiting:
+            print(f"\n[  Status  ] {len(waiting)} file(s) in '{voices_folder}' failed earlier and wait for a retry: {', '.join(waiting)}")
         print(f"\n[  Status  ] All audio files have already been processed!")
         print(f"[  Status  ] Waiting for new files to arrive in '{voices_folder}' folder...")
         print(f"[  Status  ] Will recheck in 10 seconds... (Press Ctrl+C to exit)\n")
@@ -804,8 +932,11 @@ while True:
         
         # Process the audio file
         try:
-            process_audio_file(audio_path, output_buffer)
-            
+            if not process_audio_file(audio_path, output_buffer):
+                # No doc file and no delete: keep the audio for a retry
+                keep_failed_file(original_audio_path, audio_name, output_buffer.getvalue())
+                continue
+
             # Save output to doc file
             doc_filename = f"{audio_name}.txt"
             doc_filepath = os.path.join(DOCFILES_DIR, doc_filename)
@@ -821,9 +952,8 @@ while True:
             # Delete the processed audio file from voices folder (original file, not converted)
             try:
                 if os.path.exists(original_audio_path):
-                    # Try to delete the file
-                    os.remove(original_audio_path)
-                    print(f"[  Deleted  ] Removed processed file: {original_audio_filename}\n")
+                    archive_audio(original_audio_path)
+                    print(f"[  Archived  ] Moved processed file to voices_done: {original_audio_filename}\n")
                     total_processed += 1
                 else:
                     print(f"[  Warning  ] File not found for deletion: {original_audio_filename}\n")
@@ -835,8 +965,8 @@ while True:
                             if file == original_audio_filename:
                                 file_path = os.path.join(voices_dir, file)
                                 try:
-                                    os.remove(file_path)
-                                    print(f"[  Deleted  ] Removed file by name: {original_audio_filename}\n")
+                                    archive_audio(file_path)
+                                    print(f"[  Archived  ] Moved file by name: {original_audio_filename}\n")
                                     total_processed += 1
                                 except:
                                     pass
@@ -849,9 +979,8 @@ while True:
                 try:
                     if os.path.exists(original_audio_path):
                         # Force delete on Windows (remove read-only attribute if present)
-                        os.chmod(original_audio_path, stat.S_IWRITE)
-                        os.remove(original_audio_path)
-                        print(f"[  Deleted  ] Successfully removed file after retry: {original_audio_filename}\n")
+                        archive_audio(original_audio_path)
+                        print(f"[  Archived  ] Moved file after retry: {original_audio_filename}\n")
                         total_processed += 1
                 except Exception as retry_error:
                     print(f"[  Error  ] Retry deletion also failed: {str(retry_error)}\n")
@@ -859,6 +988,7 @@ while True:
         except Exception as process_error:
             print(f"[  Error  ] Failed to process {audio_filename}: {str(process_error)}\n")
             # Don't delete file if processing failed
+            time.sleep(10)  # avoid a rapid loop if saving keeps failing
         finally:
             output_buffer.close()
         

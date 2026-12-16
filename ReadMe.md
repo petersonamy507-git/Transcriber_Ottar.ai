@@ -24,3 +24,11 @@ ________________________________________________________________________________
 For proper working first run s_voice.py file then run main5.py file and both files are running continously until we stop them.
 
 
+Settings -> put OPENAI_API_KEY in .env (optional: API_PASSWORD to turn on login, GROQ_API_KEY for the old test scripts).
+voices_failed -> audio that failed is kept here with an error report. Retry it with POST /api/files/{name}/retry,
+or delete the report (<name>.txt) and move the audio back into voices.
+API details -> handover_api.md
+voices_done -> processed audio is kept here (not deleted) so the frontend can play it with GET /api/files/{name}/audio.
+Model -> OPENAI_MODEL in .env (default gpt-4o-mini). Values in .env replace variables set in Windows.
+Large files -> use the chunked upload (POST /api/uploads, PUT /api/uploads/{id}?offset=N, POST /api/uploads/{id}/complete); see api_curl_requests.md section 4a.
+Reliability -> .env: OPENAI_TIMEOUT (90), OPENAI_RETRIES (4), MAX_PARALLEL_UPLOADS (4), MAX_UPLOAD_MB (500), MAX_LOG_LINES (5000), MAX_AUTO_RESTARTS (3). Don't run uvicorn with --reload while processing: a code change restarts the backend and stops the processor.

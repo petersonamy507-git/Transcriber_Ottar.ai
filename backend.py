@@ -1,66 +1,200 @@
 """
 FastAPI backend for Audio Transcription.
-Runs main5.py in a subprocess; exposes start/stop/status/log APIs for the frontend.
+Runs main5.py in a subprocess; exposes APIs for the frontend:
+start/stop/status/log, file upload and list, transcripts and optional login.
 Run: uvicorn backend:app --reload --host 0.0.0.0 --port 8000
 """
 import os
+import re
 import sys
+import shutil
 import subprocess
+import tempfile
 import threading
+import time
+from collections import deque
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI, Request
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
+
+from env_loader import load_env
+
+load_env()  # before the imports below, which read their settings when imported
+
+import api_auth
+import api_files
+import api_uploads
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 MAIN5_PATH = os.path.join(SCRIPT_DIR, "main5.py")
 
+# Uploads are first received into a temporary file. By default that is the system
+# drive's temp folder, which a large upload can fill. Use a folder in the project.
+UPLOAD_TMP = os.path.join(SCRIPT_DIR, "tmp_uploads")
+shutil.rmtree(UPLOAD_TMP, ignore_errors=True)  # leftovers of a crash
+os.makedirs(UPLOAD_TMP, exist_ok=True)
+tempfile.tempdir = UPLOAD_TMP
+api_uploads.clean_stale_parts()
+
 # Shared state (thread-safe via lock)
-_log_lines: list[str] = []
+# Only the newest lines are kept, so a long run cannot use up memory or make
+# every /api/log answer huge. _log_total counts all lines ever written.
+MAX_LOG_LINES = int(os.getenv("MAX_LOG_LINES", "5000"))
+_log_lines: deque[str] = deque(maxlen=MAX_LOG_LINES)
+_log_total = 0
+# If the processor dies by itself it is started again, at most this many times
+# within RESTART_WINDOW seconds, waiting longer before each try.
+MAX_AUTO_RESTARTS = int(os.getenv("MAX_AUTO_RESTARTS", "3"))
+RESTART_WINDOW = 600
+_restart_times: list[float] = []
+_notice: str | None = None  # last problem, shown in /api/status
 _lock = threading.Lock()
+_start_lock = threading.Lock()  # only one start request at a time
 _process_handle = None
 _stop_requested = False
 _running = False
 
 
-def _reader_thread():
-    """Read subprocess stdout and append to _log_lines."""
-    global _process_handle, _running, _stop_requested
-    if not _process_handle or _process_handle.stdout is None:
+def _add_log(text: str) -> None:
+    """Append a log line. Call while holding _lock."""
+    global _log_total
+    _log_lines.append(text)
+    _log_total += 1
+
+
+def _idle_progress(stage: str = "idle") -> dict:
+    return {"stage": stage, "current_file": None, "chunk_current": None, "chunk_total": None}
+
+
+_progress = _idle_progress()
+
+
+def _update_progress(line: str) -> None:
+    """Work out progress from main5.py log lines. Call while holding _lock."""
+    if line.startswith("Processing: "):
+        _progress.update(_idle_progress("preparing"))
+        _progress["current_file"] = line[len("Processing: "):].strip()
         return
+    if line.startswith(
+        ("[  Status  ]", "[  Failed  ]", "Output saved to:", "[  Error  ] Failed to process")
+    ):
+        _progress.update(_idle_progress())
+        return
+    if _progress["current_file"] is None:
+        return
+    chunk = re.match(r"(Transcribing|Processing) chunk (\d+)/(\d+)", line)
+    if chunk:
+        _progress["stage"] = "transcribing" if chunk.group(1) == "Transcribing" else "formatting"
+        _progress["chunk_current"] = int(chunk.group(2))
+        _progress["chunk_total"] = int(chunk.group(3))
+        return
+    for prefix, stage in (
+        ("[  Alignment  ] Aligning", "aligning"),
+        ("[  500-word Chunks  ]", "formatting"),
+        ("[  Unified Conversation  ]", "summarizing"),
+        ("Completed processing:", "saving"),
+    ):
+        if line.startswith(prefix):
+            _progress.update(stage=stage, chunk_current=None, chunk_total=None)
+            return
+
+
+def _current_file() -> str | None:
+    with _lock:
+        return _progress["current_file"] if _running else None
+
+
+def _stop_process(proc: subprocess.Popen) -> None:
+    """Make sure a processor is really gone (a stuck one would hold the models in memory)."""
     try:
-        for line in iter(_process_handle.stdout.readline, ""):
-            if _stop_requested:
+        if proc.poll() is None:
+            proc.terminate()
+            try:
+                proc.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                proc.wait(timeout=10)
+    except Exception:
+        pass
+
+
+def _reader_thread(proc: subprocess.Popen):
+    """Read subprocess stdout and append to the log.
+
+    The pipe must always be emptied: if nobody reads it, the processor blocks
+    as soon as the pipe is full and looks frozen. So a problem with one line
+    never stops the loop."""
+    global _process_handle, _running, _notice
+    try:
+        for line in iter(proc.stdout.readline, ""):
+            if proc is not _process_handle:
                 break
+            if _stop_requested:
+                continue  # keep emptying the pipe until the process is gone
             if line:
-                with _lock:
-                    _log_lines.append(line.rstrip("\r\n"))
+                try:
+                    with _lock:
+                        text = line.rstrip("\r\n")
+                        _add_log(text)
+                        _update_progress(text.lstrip())
+                except Exception:
+                    pass
+    except Exception:
+        pass
     finally:
-        _running = False
-        _process_handle = None
+        _stop_process(proc)  # the output is finished, so the process is too
+        code = proc.returncode
+        restart = False
+        with _lock:
+            # An old reader must not reset the state of a newer run
+            if proc is _process_handle:
+                _progress.update(_idle_progress())
+                _running = False
+                _process_handle = None
+                if not _stop_requested:
+                    _add_log(f"[API] Processing stopped unexpectedly (exit code {code})")
+                    _notice = f"Processing stopped unexpectedly (exit code {code})"
+                    restart = True
+        if restart:
+            threading.Thread(target=_auto_restart, daemon=True).start()
+
+
+def _auto_restart() -> None:
+    """Start the processor again after it died by itself. Gives up after repeated failures."""
+    global _notice
+    now = time.time()
+    with _lock:
+        _restart_times[:] = [t for t in _restart_times if now - t < RESTART_WINDOW]
+        attempt = len(_restart_times) + 1
+        if attempt > MAX_AUTO_RESTARTS:
+            _add_log("[API] Giving up: the processor keeps stopping. Fix the problem, then press Start.")
+            _notice = "Processing keeps stopping. Check the log, then press Start."
+            return
+        _restart_times.append(now)
+        _add_log(f"[API] Starting it again (attempt {attempt} of {MAX_AUTO_RESTARTS})...")
+    time.sleep(5 * attempt)
+    with _start_lock:
+        if _stop_requested:
+            return
+        _start_process(clear_log=False)
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     yield
     # Shutdown: stop subprocess if running
-    global _stop_requested, _process_handle
+    global _stop_requested
     _stop_requested = True
-    if _process_handle is not None and _process_handle.poll() is None:
-        try:
-            _process_handle.terminate()
-            _process_handle.wait(timeout=5)
-        except Exception:
-            try:
-                _process_handle.kill()
-            except Exception:
-                pass
+    if _process_handle is not None:
+        _stop_process(_process_handle)
 
 
 app = FastAPI(
     title="Audio Transcription API",
-    description="Start/stop main5.py processing and stream log output.",
+    description="Control main5.py processing, upload audio and read transcripts.",
     lifespan=lifespan,
 )
 app.add_middleware(
@@ -69,7 +203,27 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["Content-Disposition"],
 )
+
+# Applied to every endpoint except /api/health and /api/login
+PROTECTED = [Depends(api_auth.require_auth)]
+
+app.include_router(api_auth.router)
+app.include_router(api_files.create_router(_current_file), dependencies=PROTECTED)
+app.include_router(api_uploads.create_router(), dependencies=PROTECTED)
+app.include_router(
+    api_files.create_audio_router(),
+    dependencies=[Depends(api_auth.require_auth_or_query)],
+)
+
+
+@app.exception_handler(Exception)
+async def unexpected_error(request: Request, exc: Exception):
+    """Any unexpected error becomes a JSON answer, so the frontend can show a message
+    instead of failing on a plain-text page."""
+    print(f"[API] Unexpected error on {request.method} {request.url.path}: {exc!r}", flush=True)
+    return JSONResponse(status_code=500, content={"detail": "Server error. Try again"})
 
 
 class StartResponse(BaseModel):
@@ -85,6 +239,11 @@ class StopResponse(BaseModel):
 class StatusResponse(BaseModel):
     running: bool
     log_line_count: int
+    stage: str
+    current_file: str | None
+    chunk_current: int | None
+    chunk_total: int | None
+    notice: str | None = None  # set when processing stopped by itself or keeps failing
 
 
 class LogResponse(BaseModel):
@@ -92,18 +251,29 @@ class LogResponse(BaseModel):
     line_count: int
 
 
-@app.post("/api/start", response_model=StartResponse)
+@app.post("/api/start", response_model=StartResponse, dependencies=PROTECTED)
 def api_start():
     """Start the processing loop (main in a subprocess). Idempotent if already running."""
-    global _process_handle, _running, _stop_requested, _log_lines
+    with _start_lock:
+        return _start_process()
+
+
+def _start_process(clear_log: bool = True) -> StartResponse:
+    global _process_handle, _running, _stop_requested, _log_total, _notice
     with _lock:
         if _running and _process_handle is not None and _process_handle.poll() is None:
             return StartResponse(ok=True, message="Already running")
-        _log_lines.clear()
+        if clear_log:
+            _log_lines.clear()
+            _log_total = 0
+            _restart_times.clear()
+        _notice = None
+        _progress.update(_idle_progress("loading"))
         _stop_requested = False
     if not os.path.exists(MAIN5_PATH):
         with _lock:
-            _log_lines.append(f"[API] Error: main5.py not found at {MAIN5_PATH}")
+            _progress.update(_idle_progress())
+            _add_log(f"[API] Error: main5.py not found at {MAIN5_PATH}")
         return StartResponse(ok=False, message="main5.py not found")
     try:
         proc = subprocess.Popen(
@@ -111,58 +281,60 @@ def api_start():
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             text=True,
+            encoding="utf-8",
+            errors="replace",
             bufsize=1,
             cwd=SCRIPT_DIR,
-            env={**os.environ, "PYTHONUNBUFFERED": "1"},
+            env={**os.environ, "PYTHONUNBUFFERED": "1", "PYTHONIOENCODING": "utf-8"},
+            # Transcription uses all CPU cores. Lower priority keeps the API responsive.
+            creationflags=getattr(subprocess, "BELOW_NORMAL_PRIORITY_CLASS", 0),
         )
         with _lock:
             _process_handle = proc
             _running = True
-            _log_lines.append("Loading.....")
-        t = threading.Thread(target=_reader_thread, daemon=True)
+            _add_log("Loading.....")
+        t = threading.Thread(target=_reader_thread, args=(proc,), daemon=True)
         t.start()
         return StartResponse(ok=True, message="Started")
     except Exception as e:
         with _lock:
-            _log_lines.append(f"Failed to start: {e}")
+            _add_log(f"Failed to start: {e}")
+            _progress.update(_idle_progress())
         return StartResponse(ok=False, message=str(e))
 
 
-@app.post("/api/stop", response_model=StopResponse)
+@app.post("/api/stop", response_model=StopResponse, dependencies=PROTECTED)
 def api_stop():
     """Request stop: terminates the main subprocess."""
-    global _stop_requested, _process_handle
+    global _stop_requested
     _stop_requested = True
-    if _process_handle is not None and _process_handle.poll() is None:
-        try:
-            _process_handle.terminate()
-            _process_handle.wait(timeout=10)
-        except Exception:
-            try:
-                _process_handle.kill()
-            except Exception:
-                pass
+    proc = _process_handle  # the reader thread may clear the global meanwhile
+    if proc is not None:
+        _stop_process(proc)
     return StopResponse(ok=True, message="Stop requested")
 
 
-@app.get("/api/status", response_model=StatusResponse)
+@app.get("/api/status", response_model=StatusResponse, dependencies=PROTECTED)
 def api_status():
     """Return whether the processor is running and current log line count."""
     with _lock:
-        n = len(_log_lines)
-    return StatusResponse(running=_running, log_line_count=n)
+        n = _log_total
+        running = _running
+        notice = _notice
+        progress = dict(_progress) if running else _idle_progress()
+    return StatusResponse(running=running, log_line_count=n, notice=notice, **progress)
 
 
-@app.get("/api/log", response_model=LogResponse)
+@app.get("/api/log", response_model=LogResponse, dependencies=PROTECTED)
 def api_log():
-    """Return full log output (all lines joined)."""
+    """Return the log (the newest MAX_LOG_LINES lines, joined)."""
     with _lock:
         text = "\n".join(_log_lines)
-        n = len(_log_lines)
+        n = _log_total
     return LogResponse(text=text, line_count=n)
 
 
 @app.get("/api/health")
 def api_health():
     """Health check."""
-    return {"status": "ok"}
+    return {"status": "ok", "auth_required": api_auth.auth_enabled()}

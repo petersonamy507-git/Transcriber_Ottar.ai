@@ -1,8 +1,12 @@
+import os
+from env_loader import load_env
+
+load_env()
 import requests
 
 # Groq API endpoint and model details
 groq_url = "https://api.groq.com/openai/v1/models"
-api_key = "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"  # Your API Key
+api_key = os.getenv("GROQ_API_KEY", "")  # set GROQ_API_KEY in .env or the terminal
 model_name = "meta-llama/llama-prompt-guard-2-86m"  # Model to test
 
 # Headers for authentication
