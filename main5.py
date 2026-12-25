@@ -15,6 +15,7 @@ import time
 import stat
 import gc
 from io import StringIO
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import librosa
 import soundfile as sf
@@ -44,18 +45,23 @@ except Exception as e:
     print("Error setting up OpenAI API key:", e)
 
 # Create DocFiles directory if it doesn't exist
-DOCFILES_DIR = r"D:\Audio-2\DocFiles"
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))  # works on Windows and Linux
+DOCFILES_DIR = os.path.join(BASE_DIR, "DocFiles")
 os.makedirs(DOCFILES_DIR, exist_ok=True)
 
 # Create temp directory for converted files
-TEMP_DIR = r"D:\Audio-2\temp_converted"
+TEMP_DIR = os.path.join(BASE_DIR, "temp_converted")
 os.makedirs(TEMP_DIR, exist_ok=True)
 
 # Audio that failed is kept here, with a report (<name>.txt), until it is retried
-FAILED_DIR = r"D:\Audio-2\voices_failed"
+FAILED_DIR = os.path.join(BASE_DIR, "voices_failed")
 os.makedirs(FAILED_DIR, exist_ok=True)
-ARCHIVE_DIR = r"D:\Audio-2\voices_done"  # processed audio is kept here for playback
+ARCHIVE_DIR = os.path.join(BASE_DIR, "voices_done")  # processed audio is kept here for playback
 os.makedirs(ARCHIVE_DIR, exist_ok=True)
+
+# Set CONVERT_TO_MP3=1 in .env to bring back the old conversion step (not needed)
+CONVERT_TO_MP3 = os.getenv("CONVERT_TO_MP3", "0").lower() in ("1", "true", "yes")
+
 
 def convert_to_mp3(audio_path, output_buffer):
     """
@@ -66,10 +72,13 @@ def convert_to_mp3(audio_path, output_buffer):
     audio_name = os.path.splitext(audio_filename)[0]
     file_ext = os.path.splitext(audio_path)[1].lower()
     
-    # If already MP3, return original path
-    if file_ext == '.mp3':
-        output_buffer.write(f"[  Conversion  ] File is already in MP3 format: {audio_filename}\n\n")
-        print(f"[  Conversion  ] File is already in MP3 format: {audio_filename}\n")
+    # No conversion is needed. The audio is read with librosa right after this, and it
+    # reads wav, m4a, flac, ogg, aac, ... directly. Converting first meant decoding the
+    # file twice and encoding it to MP3 (slower, and it lowers the quality).
+    # A GPU cannot speed up audio decoding, so the best speed-up is to skip the step.
+    if not CONVERT_TO_MP3 or file_ext == '.mp3':
+        output_buffer.write(f"[  Conversion  ] No conversion needed: {audio_filename}\n\n")
+        print(f"[  Conversion  ] No conversion needed: {audio_filename}\n")
         return audio_path
     
     # Convert to MP3
@@ -159,13 +168,47 @@ def generate_dummy_content(prompt: str, max_tokens: int = 400) -> str:
         print("OpenAI call failed:", e)
         return f"// Fallback due to error: {str(e)}\n// Prompt: {prompt[:200]}"
 
-# Set device to GPU if available
+# Set device to GPU if available. A GPU is 10 to 20 times faster than a CPU.
 device = "cuda" if torch.cuda.is_available() else "cpu"
+# Half precision on a GPU: faster and uses half the memory
+model_dtype = torch.float16 if device == "cuda" else torch.float32
+print(f"[  Device  ] Using {'GPU (' + torch.cuda.get_device_name(0) + ')' if device == 'cuda' else 'CPU'}")
+if device == "cpu":
+    try:
+        import subprocess as _sp
+        if _sp.run(["nvidia-smi"], capture_output=True, timeout=10).returncode == 0:
+            print("[  Warning  ] An NVIDIA GPU was found but PyTorch cannot use it (CPU-only build installed). "
+                  "Transcription runs about 10x slower than needed. Install the CUDA build of PyTorch, "
+                  "see ReadMe.md 'Speed'.")
+    except Exception:
+        pass
+
+# Speed settings (all optional, in .env)
+#   WHISPER_BATCH       how many 25 s chunks are transcribed together (default 16 on GPU, 8 on CPU)
+#   WHISPER_MAX_TOKENS  stops a chunk that loops forever (a 25 s chunk never needs more)
+#   OPENAI_PARALLEL     how many chunks are sent to the AI at the same time
+WHISPER_BATCH = max(1, int(os.getenv("WHISPER_BATCH", "16" if device == "cuda" else "8")))
+WHISPER_MAX_TOKENS = int(os.getenv("WHISPER_MAX_TOKENS", "224"))
+OPENAI_PARALLEL = max(1, int(os.getenv("OPENAI_PARALLEL", "4")))
 
 # Initialize Whisper model for transcription (load once, reuse for all files)
-model_id = "openai/whisper-large"
-print("Loading AI Model...")
-model = WhisperForConditionalGeneration.from_pretrained(model_id).to(device)
+# Set WHISPER_MODEL in .env to use a smaller model on a server with little memory:
+#   openai/whisper-large (~6 GB), openai/whisper-medium (~3 GB),
+#   openai/whisper-small (~1 GB), openai/whisper-base (~0.3 GB)
+model_id = os.getenv("WHISPER_MODEL", "openai/whisper-large").strip()
+print(f"Loading AI Model ({model_id})...")
+try:
+    # low_cpu_mem_usage loads the weights without a second full copy in memory
+    model = WhisperForConditionalGeneration.from_pretrained(
+        model_id, low_cpu_mem_usage=True, torch_dtype=model_dtype
+    ).to(device)
+    model.eval()
+except (RuntimeError, MemoryError) as e:
+    if "allocate memory" in str(e) or isinstance(e, MemoryError):
+        print(f"[  Error  ] Not enough memory to load '{model_id}'. "
+              f"Use a server with more memory, add swap space, or set WHISPER_MODEL to a smaller model "
+              f"(openai/whisper-medium or openai/whisper-small) in .env")
+    raise
 processor = WhisperProcessor.from_pretrained(model_id)
 print("AI Model loaded successfully!")
 
@@ -463,35 +506,35 @@ def process_audio_file(audio_path, output_buffer):
         print(f"[  Transcription  ] Transcribing {num_chunks} chunk(s)...")
         full_transcription_text_parts = []
         
-        for idx in range(num_chunks):
-            start_idx = idx * chunk_length_samples
-            end_idx = min((idx + 1) * chunk_length_samples, len(audio_data))
-            chunk_audio = audio_data[start_idx:end_idx]
-            
-            print(f"Transcribing chunk {idx + 1}/{num_chunks}...")
-            
-            # Normalize to [-1, 1] range
-            if np.max(np.abs(chunk_audio)) > 0:
-                chunk_audio = chunk_audio / np.max(np.abs(chunk_audio))
-            
-            # Convert to tensor
-            audio_tensor = torch.tensor(chunk_audio, dtype=torch.float32)
-            
-            # Perform transcription using Whisper
-            inputs = processor(audio_tensor, return_tensors="pt", sampling_rate=sr).to(device)
-            input_features = inputs["input_features"]
-            
-            # Generate transcription
-            with torch.no_grad():
+        for batch_start in range(0, num_chunks, WHISPER_BATCH):
+            batch_end = min(batch_start + WHISPER_BATCH, num_chunks)
+            batch_audio = []
+            for idx in range(batch_start, batch_end):
+                chunk_audio = audio_data[idx * chunk_length_samples:min((idx + 1) * chunk_length_samples, len(audio_data))]
+                # Normalize to [-1, 1] range
+                if np.max(np.abs(chunk_audio)) > 0:
+                    chunk_audio = chunk_audio / np.max(np.abs(chunk_audio))
+                batch_audio.append(chunk_audio.astype("float32"))
+
+            # One line per batch: the API reads "chunk X/Y" for the progress bar
+            print(f"Transcribing chunk {batch_end}/{num_chunks}...")
+
+            # Several chunks at once is much faster than one by one
+            inputs = processor(batch_audio, return_tensors="pt", sampling_rate=sr)
+            input_features = inputs["input_features"].to(device=device, dtype=model_dtype)
+
+            with torch.inference_mode():
                 predicted_ids = model.generate(
-                    input_features, 
-                    language="en"
+                    input_features,
+                    language="en",
+                    max_new_tokens=WHISPER_MAX_TOKENS,
                 )
-            
-            # Decode to get text only
-            transcription_text = processor.batch_decode(predicted_ids, skip_special_tokens=True)[0]
-            full_transcription_text_parts.append(transcription_text)
-        
+
+            # Decode to get text only (keeps the order of the chunks)
+            full_transcription_text_parts.extend(
+                t.strip() for t in processor.batch_decode(predicted_ids, skip_special_tokens=True)
+            )
+
         # Combine all chunks into full transcription text
         final_transcription_text = " ".join(full_transcription_text_parts)
         
@@ -503,12 +546,20 @@ def process_audio_file(audio_path, output_buffer):
                 # Prepare audio for alignment (WhisperX expects numpy array)
                 # audio_data is already loaded and ready
                 
-                # Create segments for alignment
-                segments = [{
-                    "start": 0.0,
-                    "end": duration,
-                    "text": final_transcription_text
-                }]
+                # One segment per 25 s chunk: each is aligned with only its own piece of audio.
+                # (One segment for the whole file needs memory that grows far faster than the
+                # audio length: a 14 minute file does not fit in 8 GB of GPU memory.)
+                segments = []
+                for idx, part in enumerate(full_transcription_text_parts):
+                    if not part.strip():
+                        continue
+                    segments.append({
+                        "start": idx * 25.0,
+                        "end": min((idx + 1) * 25.0, duration),
+                        "text": part,
+                    })
+                if device == "cuda":
+                    torch.cuda.empty_cache()  # give back what the speech model no longer needs
                 
                 # Align to get accurate word timestamps
                 result = whisperx.align(
@@ -611,34 +662,42 @@ def process_audio_file(audio_path, output_buffer):
         total_chunks = len(chunks)
         ai_error = None
 
-        for i, chunk in enumerate(chunks):
-            print(f"Processing chunk {i + 1}/{total_chunks} with OpenAI...")
-            try:
-                processed_chunk = process_chunk(chunk, i + 1, total_chunks)
-            except AIStepError as e:
-                ai_error = str(e)
-                break  # keep the transcript; the whole file can be retried
-            conversation_parts.append(processed_chunk)
+        # The chunks are independent, so several go to the AI at the same time.
+        # Results are used in the original order.
+        print(f"[  AI  ] Sending {total_chunks} chunk(s) to OpenAI ({min(OPENAI_PARALLEL, total_chunks)} at a time)...")
+        with ThreadPoolExecutor(max_workers=OPENAI_PARALLEL) as pool:
+            futures = [pool.submit(process_chunk, chunk, i + 1, total_chunks) for i, chunk in enumerate(chunks)]
+            for i, future in enumerate(futures):
+                try:
+                    processed_chunk = future.result()
+                except AIStepError as e:
+                    ai_error = str(e)
+                    for f in futures[i + 1:]:
+                        f.cancel()  # keep the transcript; the whole file can be retried
+                    break
+                print(f"Processing chunk {i + 1}/{total_chunks} with OpenAI... done")
+                conversation_parts.append(processed_chunk)
 
-            # Extract summary and conversation from processed chunk
-            if "**Summary:**" in processed_chunk and "**Conversation:**" in processed_chunk:
-                # Extract summary
-                summary_start = processed_chunk.find("**Summary:**") + len("**Summary:**")
-                summary_end = processed_chunk.find("**Conversation:**")
-                chunk_summary = processed_chunk[summary_start:summary_end].strip()
-                chunk_summaries.append(chunk_summary)
+                # Extract summary and conversation from processed chunk
+                if "**Summary:**" in processed_chunk and "**Conversation:**" in processed_chunk:
+                    # Extract summary
+                    summary_start = processed_chunk.find("**Summary:**") + len("**Summary:**")
+                    summary_end = processed_chunk.find("**Conversation:**")
+                    chunk_summary = processed_chunk[summary_start:summary_end].strip()
+                    chunk_summaries.append(chunk_summary)
                 
-                # Print each chunk's summary
-                output_buffer.write(f"\n[  Chunk {i + 1} Summary  ]\n")
-                output_buffer.write(chunk_summary + "\n")
+                    # Print each chunk's summary
+                    output_buffer.write(f"\n[  Chunk {i + 1} Summary  ]\n")
+                    output_buffer.write(chunk_summary + "\n")
                 
-                # Extract conversation
-                conversation_start = processed_chunk.find("**Conversation:**") + len("**Conversation:**")
-                chunk_conversation = processed_chunk[conversation_start:].strip()
-                chunk_conversations.append(chunk_conversation)
-            else:
-                # Unexpected reply format: keep the text instead of dropping it
-                chunk_conversations.append(processed_chunk)
+                    # Extract conversation
+                    conversation_start = processed_chunk.find("**Conversation:**") + len("**Conversation:**")
+                    chunk_conversation = processed_chunk[conversation_start:].strip()
+                    chunk_conversations.append(chunk_conversation)
+                else:
+                    # Unexpected reply format: keep the text instead of dropping it
+                    chunk_conversations.append(processed_chunk)
+
 
         # Combine all conversations into one continuous output
         unified_conversation = "\n".join(chunk_conversations)
@@ -764,7 +823,7 @@ def get_processed_files():
                 processed_files.add(base_name)
     return processed_files
 
-def cleanup_processed_files(voices_folder):
+def cleanup_processed_files(voices_folder, quiet=False):
     """
     Delete all audio files from voices folder that have corresponding doc files in DocFiles folder.
     Returns the number of files deleted.
@@ -780,7 +839,8 @@ def cleanup_processed_files(voices_folder):
     if not processed_files:
         return deleted_count
     
-    print(f"[  Cleanup  ] Checking for already processed files to delete from voices folder...")
+    if not quiet:
+        print(f"[  Cleanup  ] Checking for already processed files to delete from voices folder...")
     
     # Get all audio files from voices folder
     audio_files_to_check = []
@@ -812,7 +872,7 @@ def cleanup_processed_files(voices_folder):
     
     if deleted_count > 0:
         print(f"[  Cleanup  ] Deleted {deleted_count} already processed file(s) from voices folder.\n")
-    else:
+    elif not quiet:
         print(f"[  Cleanup  ] No already processed files found in voices folder.\n")
     
     return deleted_count
@@ -848,25 +908,42 @@ if not all_audio_files:
     print(f"[  Status  ] Waiting for new files to arrive in '{voices_folder}' folder...")
     print(f"[  Status  ] Will continuously monitor for new files. (Press Ctrl+C to exit)\n")
 
+IDLE_WAIT = 3  # seconds between checks when nothing waits
+PRIORITY_FILE = os.path.join(BASE_DIR, "next_file.txt")
+
+
+def take_priority_name():
+    """Name of the file the API wants first (read once, then forgotten)."""
+    try:
+        with open(PRIORITY_FILE, "r", encoding="utf-8") as f:
+            name = f.read().strip()
+        os.remove(PRIORITY_FILE)
+        return name or None
+    except OSError:
+        return None
+
+
 # Continuous processing loop - processes files and rechecks for new ones
 total_processed = 0
 total_skipped = 0
 iteration = 0
+idle_logged = False  # the "waiting" message is written once, not every few seconds
 
 print(f"[  Processing Mode  ] Continuous processing - will recheck after each file\n")
 
 while True:
     iteration += 1
-    print(f"\n{'='*80}")
-    print(f"[  Iteration #{iteration}  ] Checking for new files to process...")
-    print(f"{'='*80}\n")
+    if not idle_logged:
+        print(f"\n{'='*80}")
+        print(f"[  Iteration #{iteration}  ] Checking for new files to process...")
+        print(f"{'='*80}\n")
     
     # Recheck DocFiles folder for already processed files
     processed_files = get_processed_files()
     
     # Cleanup: Delete any processed files that might have been missed
     if iteration > 1:  # Skip cleanup on first iteration (already done)
-        cleanup_processed_files(voices_folder)
+        cleanup_processed_files(voices_folder, quiet=idle_logged)
     
     # Recheck voices folder for audio files
     all_audio_files = []
@@ -876,11 +953,12 @@ while True:
                 all_audio_files.append(os.path.join(voices_folder, file))
     
     if not all_audio_files:
-        print(f"[  Status  ] No audio files found in '{voices_folder}' folder.")
-        print(f"[  Status  ] Waiting for new files to arrive...")
-        print(f"[  Status  ] Will recheck in 10 seconds... (Press Ctrl+C to exit)\n")
+        if not idle_logged:
+            print(f"[  Status  ] No audio files found in '{voices_folder}' folder.")
+            print(f"[  Status  ] Waiting for new files to arrive...\n")
+            idle_logged = True
         # Wait before rechecking
-        time.sleep(10)  # Wait 10 seconds before rechecking
+        time.sleep(IDLE_WAIT)  # short wait: a new upload should start quickly
         continue
     
     # Filter out files that have already been processed
@@ -901,17 +979,19 @@ while True:
             total_skipped += 1
     
     if not audio_files:
-        waiting = [os.path.basename(p) for p in all_audio_files
-                   if os.path.splitext(os.path.basename(p))[0] in failed_files]
-        if waiting:
-            print(f"\n[  Status  ] {len(waiting)} file(s) in '{voices_folder}' failed earlier and wait for a retry: {', '.join(waiting)}")
-        print(f"\n[  Status  ] All audio files have already been processed!")
-        print(f"[  Status  ] Waiting for new files to arrive in '{voices_folder}' folder...")
-        print(f"[  Status  ] Will recheck in 10 seconds... (Press Ctrl+C to exit)\n")
+        if not idle_logged:
+            waiting = [os.path.basename(p) for p in all_audio_files
+                       if os.path.splitext(os.path.basename(p))[0] in failed_files]
+            if waiting:
+                print(f"\n[  Status  ] {len(waiting)} file(s) in '{voices_folder}' failed earlier and wait for a retry: {', '.join(waiting)}")
+            print(f"\n[  Status  ] All audio files have already been processed!")
+            print(f"[  Status  ] Waiting for new files to arrive in '{voices_folder}' folder...\n")
+            idle_logged = True
         # Wait before rechecking
-        time.sleep(10)
+        time.sleep(IDLE_WAIT)
         continue
     
+    idle_logged = False
     print(f"\n[  New Files  ] Found {len(audio_files)} new audio file(s) to process.")
     print(f"[  Total Files  ] {len(all_audio_files)} total audio file(s) in voices folder.")
     print(f"[  Already Processed  ] {len(processed_files)} file(s) already processed.\n")
@@ -920,6 +1000,14 @@ while True:
     # This allows processing new files that arrive while processing others
     if audio_files:
         audio_path = audio_files[0]  # Process only the first file
+        # The API can ask for a file to go first (the "Process" button)
+        wanted = take_priority_name()
+        if wanted:
+            for candidate in audio_files:
+                if os.path.splitext(os.path.basename(candidate))[0] == wanted:
+                    audio_path = candidate
+                    print(f"[  Priority  ] Processing {wanted} first, as requested.\n")
+                    break
         audio_filename = os.path.basename(audio_path)
         audio_name = os.path.splitext(audio_filename)[0]
         

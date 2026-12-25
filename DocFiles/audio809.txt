@@ -1,0 +1,46 @@
+
+================================================================================
+Processing: audio809.mp3
+================================================================================
+
+[  Conversion  ] No conversion needed: audio809.mp3
+
+[  Audio Info  ]
+Duration: 5.63 seconds
+Sample rate: 16000 Hz
+Number of chunks: 1
+
+[  Full Transcription  ]
+Your (0.0 sec) call (0.8 sec) has (1.2 sec) been (1.3 sec) forwarded (1.6 sec) to (2.1 sec) an (2.4 sec) automatic (2.5 sec) voice (3.0 sec) message (3.3 sec) system. (3.7 sec) 815-637-8155 (4.1 sec)
+
+[  Word Count  ]: 12 words
+
+[  500-word Chunks  ]
+Chunk 1:
+Your (0.0 sec) call (0.8 sec) has (1.2 sec) been (1.3 sec) forwarded (1.6 sec) to (2.1 sec) an (2.4 sec) automatic (2.5 sec) voice (3.0 sec) message (3.3 sec) system. (3.7 sec) 815-637-8155 (4.1 sec)
+
+---
+
+
+[  Chunk 1 Summary  ]
+The conversation is a brief automated message indicating that a call has been forwarded to an automatic voice message system, providing a callback number.
+
+==================================================
+[  Unified Conversation  ]
+==================================================
+Person 1: Your call has been forwarded to an automatic voice message system.  
+Person 1: 815-637-8155
+
+==================================================
+[  FINAL SUMMARY  ]
+==================================================
+The conversation consists of an automated message that informs the caller that their call has been redirected to a voice message system. It includes instructions for leaving a message and provides a callback number for future contact. No further details or specific topics were discussed, as the interaction was primarily focused on the automated response process.
+==================================================
+
+[  Keyword Counts  ]
+No keywords found.
+
+================================================================================
+Completed processing: audio809.mp3
+================================================================================
+

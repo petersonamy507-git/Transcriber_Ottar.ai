@@ -1,3 +1,5 @@
+> **Old document.** The complete and current reference is **`api_curl_requests.md`** (19 endpoints: chunked upload, audio playback, process-now, delete, `paused` status, TypeScript types, API client). Build the frontend from that file. This handover only covers the first 11 endpoints.
+
 # Audio Transcription API: Frontend Handover
 
 This document describes the backend API you need to build the frontend.

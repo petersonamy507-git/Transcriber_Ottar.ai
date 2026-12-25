@@ -18,6 +18,7 @@ from contextlib import asynccontextmanager
 from fastapi import Depends, FastAPI, Request
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
+from starlette.middleware.gzip import GZipMiddleware
 from pydantic import BaseModel
 
 from env_loader import load_env
@@ -30,6 +31,9 @@ import api_uploads
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 MAIN5_PATH = os.path.join(SCRIPT_DIR, "main5.py")
+PRIORITY_FILE = os.path.join(SCRIPT_DIR, "next_file.txt")  # name main5.py should process first
+# Start processing by itself when a file is uploaded (and for files waiting at startup)
+AUTO_START = os.getenv("AUTO_START", "1").lower() not in ("0", "false", "no")
 
 # Uploads are first received into a temporary file. By default that is the system
 # drive's temp folder, which a large upload can fill. Use a folder in the project.
@@ -55,6 +59,7 @@ _lock = threading.Lock()
 _start_lock = threading.Lock()  # only one start request at a time
 _process_handle = None
 _stop_requested = False
+_paused = False  # the user pressed Stop: new uploads do not start the processor again
 _running = False
 
 
@@ -182,8 +187,78 @@ def _auto_restart() -> None:
         _start_process(clear_log=False)
 
 
+def _wait_until_stopped(timeout: float = 30) -> None:
+    """Wait until the reader thread has noticed that the processor is gone."""
+    end = time.time() + timeout
+    while time.time() < end:
+        with _lock:
+            if not _running:
+                return
+        time.sleep(0.1)
+
+
+def _stop_and_wait() -> None:
+    """Stop the processor and wait until it is gone (without marking it as paused)."""
+    global _stop_requested
+    _stop_requested = True
+    proc = _process_handle  # the reader thread may clear the global meanwhile
+    if proc is not None:
+        _stop_process(proc)
+    _wait_until_stopped()
+
+
+def queue_changed() -> None:
+    """A file was added or removed: make sure waiting files get processed.
+    Does nothing while the user has stopped processing, or when nothing waits."""
+    try:
+        if _paused or not api_files.has_pending():
+            return
+        with _start_lock:
+            _start_process()  # does nothing when it is already running
+    except Exception as e:
+        with _lock:
+            _add_log(f"[API] Could not start processing: {e}")
+
+
+def stop_if_current(name: str) -> bool:
+    """Stop the processor if it is working on this file (used before deleting it)."""
+    with _lock:
+        current = _progress["current_file"] if _running else None
+    if current and os.path.splitext(current)[0] == name:
+        with _lock:
+            _add_log(f"[API] Stopping, because {current} is being deleted")
+        _stop_and_wait()
+        return True
+    return False
+
+
+def process_now(name: str, now: bool) -> str:
+    """Make this file the next one. With now=True a running job is stopped for it."""
+    global _paused
+    with open(PRIORITY_FILE, "w", encoding="utf-8") as f:
+        f.write(name)
+    _paused = False
+    with _lock:
+        running = _running
+        current = _progress["current_file"] if running else None
+    if running and current and os.path.splitext(current)[0] == name:
+        return "Already processing this file"
+    if running and not now:
+        return "This file will be processed next"
+    with _start_lock:
+        if running:
+            with _lock:
+                _add_log(f"[API] Stopping {current or 'the current job'} to process {name} first")
+            _stop_and_wait()
+        _start_process()
+    return "Processing this file now" if running else "Started"
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    # Files that were waiting when the server stopped are processed again
+    if AUTO_START:
+        queue_changed()
     yield
     # Shutdown: stop subprocess if running
     global _stop_requested
@@ -206,12 +281,34 @@ app.add_middleware(
     expose_headers=["Content-Disposition"],
 )
 
+# Compress big JSON answers (transcripts, log, file list). On a slow or lossy link this
+# makes them several times smaller. Audio is left alone: compressing would break seeking.
+class _GZipExceptAudio:
+    def __init__(self, app):
+        self.plain = app
+        self.gzip = GZipMiddleware(app, minimum_size=1024)
+
+    async def __call__(self, scope, receive, send):
+        path = scope.get("path", "") if scope["type"] == "http" else ""
+        target = self.plain if path.endswith("/audio") else self.gzip
+        await target(scope, receive, send)
+
+
+app.add_middleware(_GZipExceptAudio)
+
 # Applied to every endpoint except /api/health and /api/login
 PROTECTED = [Depends(api_auth.require_auth)]
 
+_hooks = api_files.Hooks(
+    queue_changed=queue_changed if AUTO_START else (lambda: None),
+    stop_if_current=stop_if_current,
+    process_now=process_now,
+)
 app.include_router(api_auth.router)
-app.include_router(api_files.create_router(_current_file), dependencies=PROTECTED)
-app.include_router(api_uploads.create_router(), dependencies=PROTECTED)
+app.include_router(api_files.create_router(_current_file, _hooks), dependencies=PROTECTED)
+app.include_router(
+    api_uploads.create_router(queue_changed if AUTO_START else None), dependencies=PROTECTED
+)
 app.include_router(
     api_files.create_audio_router(),
     dependencies=[Depends(api_auth.require_auth_or_query)],
@@ -244,6 +341,7 @@ class StatusResponse(BaseModel):
     chunk_current: int | None
     chunk_total: int | None
     notice: str | None = None  # set when processing stopped by itself or keeps failing
+    paused: bool = False  # the user pressed Stop: uploads wait until Start is pressed
 
 
 class LogResponse(BaseModel):
@@ -254,6 +352,8 @@ class LogResponse(BaseModel):
 @app.post("/api/start", response_model=StartResponse, dependencies=PROTECTED)
 def api_start():
     """Start the processing loop (main in a subprocess). Idempotent if already running."""
+    global _paused
+    _paused = False
     with _start_lock:
         return _start_process()
 
@@ -306,7 +406,8 @@ def _start_process(clear_log: bool = True) -> StartResponse:
 @app.post("/api/stop", response_model=StopResponse, dependencies=PROTECTED)
 def api_stop():
     """Request stop: terminates the main subprocess."""
-    global _stop_requested
+    global _stop_requested, _paused
+    _paused = True  # uploads do not start it again; press Start (or Process on a file)
     _stop_requested = True
     proc = _process_handle  # the reader thread may clear the global meanwhile
     if proc is not None:
@@ -322,7 +423,7 @@ def api_status():
         running = _running
         notice = _notice
         progress = dict(_progress) if running else _idle_progress()
-    return StatusResponse(running=running, log_line_count=n, notice=notice, **progress)
+    return StatusResponse(running=running, log_line_count=n, notice=notice, paused=_paused, **progress)
 
 
 @app.get("/api/log", response_model=LogResponse, dependencies=PROTECTED)

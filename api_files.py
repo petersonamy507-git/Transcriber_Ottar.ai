@@ -12,6 +12,7 @@ import re
 import shutil
 import threading
 import uuid
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Callable
 
@@ -38,6 +39,18 @@ _upload_slots = threading.BoundedSemaphore(MAX_PARALLEL_UPLOADS)
 MIN_FREE_BYTES = 1024 * 1024 * 1024  # keep 1 GB free on the disk
 
 
+def _nothing(*args, **kwargs):
+    return None
+
+
+@dataclass
+class Hooks:
+    """Things only backend.py can do (it owns the processor)."""
+    queue_changed: Callable[[], None] = _nothing          # a file was added: start the processor
+    stop_if_current: Callable[[str], bool] = lambda name: False  # stop it if it works on this file
+    process_now: Callable[[str, bool], str] = lambda name, now: "Queued"  # run this file first
+
+
 class FileInfo(BaseModel):
     name: str
     filename: str | None
@@ -52,6 +65,11 @@ class FileInfo(BaseModel):
 class FileListResponse(BaseModel):
     files: list[FileInfo]
     total: int
+
+
+class ActionResponse(BaseModel):
+    ok: bool
+    message: str
 
 
 class UploadResponse(BaseModel):
@@ -138,6 +156,31 @@ def _taken_names() -> set[str]:
     names |= set(_list_dir(FAILED_DIR, AUDIO_EXTENSIONS))
     names |= set(_list_dir(ARCHIVE_DIR, AUDIO_EXTENSIONS))
     return {n.lower() for n in names | set(_transcripts())}
+
+
+def has_pending() -> bool:
+    """Is there audio waiting to be processed? (same rule main5.py uses)"""
+    waiting = set(_list_dir(VOICES_DIR, AUDIO_EXTENSIONS))
+    return bool(waiting - set(_transcripts()))
+
+
+def requeue_failed(name: str) -> str:
+    """Put a failed file back in the queue. Returns the path of the audio."""
+    with _upload_lock:
+        report = _list_dir(FAILED_DIR, (".txt",)).get(name)
+        if report is None or name in _list_dir(DOCFILES_DIR, (".txt",)):
+            raise HTTPException(status_code=404, detail="No failed file with this name")
+        audio = _list_dir(FAILED_DIR, AUDIO_EXTENSIONS).get(name)
+        queued = _list_dir(VOICES_DIR, AUDIO_EXTENSIONS).get(name)
+        if audio:
+            os.makedirs(VOICES_DIR, exist_ok=True)
+            queued = os.path.join(VOICES_DIR, os.path.basename(audio))
+            os.replace(audio, queued)
+        elif queued is None:
+            raise HTTPException(status_code=409, detail="The audio is gone. Upload it again")
+        # Remove the report last: main5.py skips the file while it exists
+        os.remove(report)
+    return queued
 
 
 def _file_info(name: str, current_file: str | None, folders: dict) -> FileInfo:
@@ -291,7 +334,8 @@ def parse_transcript(name: str, text: str) -> TranscriptResponse:
 
 # ---------- endpoints ----------
 
-def create_router(get_current_file: Callable[[], str | None]) -> APIRouter:
+def create_router(get_current_file: Callable[[], str | None], hooks: Hooks | None = None) -> APIRouter:
+    hooks = hooks or Hooks()
     router = APIRouter()
 
     @router.get("/api/files", response_model=FileListResponse)
@@ -358,6 +402,7 @@ def create_router(get_current_file: Callable[[], str | None]) -> APIRouter:
             if os.path.exists(temp_path):
                 os.remove(temp_path)
 
+        hooks.queue_changed()  # a waiting file must not sit there until someone presses Start
         return UploadResponse(
             ok=True,
             message="Uploaded",
@@ -375,22 +420,54 @@ def create_router(get_current_file: Callable[[], str | None]) -> APIRouter:
     @router.post("/api/files/{name}/retry", response_model=UploadResponse)
     def api_retry_file(name: str):
         """Put a failed file back in the queue."""
-        with _upload_lock:
-            report = _list_dir(FAILED_DIR, (".txt",)).get(name)
-            if report is None or name in _list_dir(DOCFILES_DIR, (".txt",)):
-                raise HTTPException(status_code=404, detail="No failed file with this name")
-            audio = _list_dir(FAILED_DIR, AUDIO_EXTENSIONS).get(name)
-            queued = _list_dir(VOICES_DIR, AUDIO_EXTENSIONS).get(name)
-            if audio:
-                os.makedirs(VOICES_DIR, exist_ok=True)
-                queued = os.path.join(VOICES_DIR, os.path.basename(audio))
-                os.replace(audio, queued)
-            elif queued is None:
-                raise HTTPException(status_code=409, detail="The audio is gone. Upload it again")
-            # Remove the report last: main5.py skips the file while it exists
-            os.remove(report)
+        queued = requeue_failed(name)
+        hooks.queue_changed()
         folders = {"voices": {name: queued}, "failed_audio": {}, "reports": {}, "docs": {}}
         return UploadResponse(ok=True, message="Queued for retry", file=_file_info(name, None, folders))
+
+    @router.post("/api/files/{name}/process", response_model=ActionResponse)
+    def api_process_file(name: str, now: bool = True):
+        """Process this file first.
+        now=true (default): stop what is running and start this file.
+        now=false: this file is next, after the one that is running."""
+        in_queue = _list_dir(VOICES_DIR, AUDIO_EXTENSIONS).get(name)
+        if name in _list_dir(DOCFILES_DIR, (".txt",)):
+            raise HTTPException(status_code=409, detail="This file is already processed")
+        if name in _list_dir(FAILED_DIR, (".txt",)):
+            requeue_failed(name)  # a failed file is queued again first
+        elif in_queue is None:
+            raise HTTPException(status_code=404, detail="No waiting file with this name")
+        return ActionResponse(ok=True, message=hooks.process_now(name, now))
+
+    @router.delete("/api/files/{name}", response_model=ActionResponse)
+    def api_delete_file(name: str):
+        """Delete a file for good: its audio and its transcript or failure report.
+        If it is being processed right now, the processing is stopped first."""
+        paths = [
+            _list_dir(folder, exts).get(name)
+            for folder, exts in (
+                (VOICES_DIR, AUDIO_EXTENSIONS),
+                (FAILED_DIR, AUDIO_EXTENSIONS),
+                (ARCHIVE_DIR, AUDIO_EXTENSIONS),
+                (DOCFILES_DIR, (".txt",)),
+                (FAILED_DIR, (".txt",)),
+            )
+        ]
+        paths = [p for p in paths if p]
+        if not paths:
+            raise HTTPException(status_code=404, detail="File not found")
+        hooks.stop_if_current(name)  # waits until the processor has let go of the file
+        with _upload_lock:
+            for path in paths:
+                try:
+                    os.remove(path)
+                except FileNotFoundError:
+                    pass
+                except OSError:
+                    raise HTTPException(status_code=409, detail="The file is in use. Try again in a moment")
+                _error_cache.pop(path, None)
+        hooks.queue_changed()  # the processor goes on with the next waiting file
+        return ActionResponse(ok=True, message="Deleted")
 
     @router.get("/api/transcripts/{name}", response_model=TranscriptResponse)
     def api_get_transcript(name: str):

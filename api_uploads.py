@@ -17,6 +17,7 @@ import threading
 import time
 import uuid
 from datetime import datetime
+from typing import Callable
 
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
@@ -112,7 +113,7 @@ def _get(upload_id: str) -> _Session:
     return s
 
 
-def create_router() -> APIRouter:
+def create_router(on_queued: Callable[[], None] | None = None) -> APIRouter:
     router = APIRouter()
 
     @router.post("/api/uploads", response_model=UploadSession, status_code=201)
@@ -215,6 +216,8 @@ def create_router() -> APIRouter:
             except HTTPException:
                 raise
             _sessions.pop(session.id, None)
+        if on_queued:
+            on_queued()  # start the processor if it is not running
         return UploadResponse(
             ok=True,
             message="Uploaded",

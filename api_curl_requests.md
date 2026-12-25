@@ -1,6 +1,6 @@
 # Audio Transcription API: cURL Reference
 
-Everything needed to build the frontend, in this one file: all 17 endpoints with cURL, payloads, responses and errors (sections 1 to 11a), then connection setup, TypeScript types, a ready-made API client, polling logic, a screen-by-screen build guide, the audio player with word highlighting, and a checklist (sections 12 to 17).
+Everything needed to build the frontend, in this one file: all 19 endpoints with cURL, payloads, responses and errors (sections 1 to 11a), then connection setup, TypeScript types, a ready-made API client, polling logic, a screen-by-screen build guide, the audio player with word highlighting, and a checklist (sections 12 to 17).
 
 ---
 
@@ -48,8 +48,10 @@ TOKEN="paste-token-here"
 | 15 | GET | `/api/uploads/{id}` | How much has arrived | Yes |
 | 16 | POST | `/api/uploads/{id}/complete` | Finish the upload | Yes |
 | 17 | DELETE | `/api/uploads/{id}` | Cancel the upload | Yes |
+| 18 | POST | `/api/files/{name}/process` | Process this file now (or next) and stop what is running | Yes |
+| 19 | DELETE | `/api/files/{name}` | Delete a file for good (audio and transcript) | Yes |
 
-**Errors for every protected endpoint (3 to 11), when login is on:**
+**Errors for every protected endpoint (3 to 19), when login is on:**
 
 `401 Unauthorized` (token missing, invalid or expired):
 
@@ -205,7 +207,8 @@ curl -X POST "$BASE_URL/api/files" \
 - The name must be unique, ignoring extension and capital letters.
 - Maximum size: 500 MB by default.
 - In browser code, send `FormData` and do **not** set `Content-Type` yourself.
-- Uploading does not start processing. If processing is already running, the file is picked up automatically.
+- **Processing starts by itself.** After an upload (and after Retry) the backend starts the processor if it is not running, so the file does not sit in `queued` waiting for a Start press. The only exception: the user pressed **Stop** earlier. Then `status.paused` is `true` and uploads wait until Start (or Process, endpoint 18) is pressed. Show "Processing is stopped. Press Start" when `paused` is `true` and files are queued.
+- A file waits in `queued` until the AI models are loaded (about 1 to 2 minutes the first time) and any file before it is finished. Show the stage from `/api/status` next to it, so the user sees that something is happening.
 
 **201 Created**
 
@@ -237,7 +240,7 @@ curl -X POST "$BASE_URL/api/files" \
 | 503 | `{"detail": "The server is busy with other uploads. Try again in a moment"}`. The server runs at most 4 uploads at once and waits up to 30 seconds for a free place. Wait the time in the `Retry-After` header and send again |
 | 507 | `{"detail": "Not enough free disk space on the server"}` or `{"detail": "Could not save the file. The disk may be full"}` |
 
-**Large files:** use the chunked upload (section 4a) for files over about 50 MB, or on a slow connection, a tunnel or a proxy. One long request can be cut by the network, and then the whole file must be sent again.
+**Large files:** use the chunked upload (section 4a) for files over about 50 MB, or on a slow connection, a tunnel or a proxy. Behind a VS Code or Microsoft dev tunnel, a single request of about 30 MB or more is rejected with `413` (and no JSON body), so always use the chunked upload there. One long request can be cut by the network, and then the whole file must be sent again.
 
 ---
 
@@ -403,6 +406,7 @@ Other `200` responses:
 On any other startup failure, `ok` is `false` and `message` has the error. **Always check `ok`**, not only the HTTP status.
 
 - Processes all queued files, one at a time.
+- You rarely need this button: uploading a file starts processing by itself. Start is needed only after the user pressed Stop (`paused` is `true`), or after `notice` says processing keeps stopping.
 - A new run clears the old log.
 - `Started` doesn't mean ready: the AI models still need to load.
 - Disable the button while the request is in progress.
@@ -426,6 +430,77 @@ curl -X POST "$BASE_URL/api/stop" \
 
 It can take 10 seconds or more, so use a timeout of at least 15 seconds. Poll status until `running` is `false`. A file stopped partway stays queued.
 
+Stop also **pauses** processing: `status.paused` becomes `true`, and new uploads stay queued until the user presses Start (or Process on a file, endpoint 18). To stop one file and run another, use endpoint 18 instead of Stop.
+
+---
+
+## 7a. Process This File Now (endpoint 18)
+
+Use it for a **Process now** button on a queued or failed file. It stops what is running and starts the chosen file. The stopped file stays queued and is picked up again later.
+
+```bash
+curl -X POST "$BASE_URL/api/files/call_05/process" \
+  -H "Authorization: Bearer $TOKEN"
+
+# or: run it right after the current file, do not interrupt
+curl -X POST "$BASE_URL/api/files/call_05/process?now=false" \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+**Request payload:** none. **Path:** `name` from the file list (URL-encoded).
+
+| Query | Default | Meaning |
+|---|---|---|
+| `now` | `true` | `true`: stop the running file and start this one. `false`: this file is next after the running one |
+
+**200 OK**
+
+```json
+{ "ok": true, "message": "Processing this file now" }
+```
+
+`message` is one of: `"Started"` (nothing was running), `"Processing this file now"` (another file was stopped), `"This file will be processed next"` (`now=false`), `"Already processing this file"`.
+
+| Status | Response |
+|---|---|
+| 404 | `{"detail": "No waiting file with this name"}` |
+| 409 | `{"detail": "This file is already processed"}` |
+
+- A **failed** file is queued again first, then processed (no need to call Retry).
+- It clears `paused`, so it also works after the user pressed Stop.
+- Stopping and starting takes 10 to 30 seconds (the AI models load again). Use a timeout of at least 60 seconds, disable the button, and keep polling status.
+- The stopped file loses its progress and starts from the beginning when its turn comes.
+- Show the button for `queued` files (and `failed` files with `can_retry`), and for `queued` files **while another file is `processing`**. It is not needed when nothing else is running, because queued files start by themselves.
+
+---
+
+## 7b. Delete a File (endpoint 19)
+
+Deletes the audio, the transcript and the failure report of one file. This cannot be undone. **Ask the user to confirm first.**
+
+```bash
+curl -X DELETE "$BASE_URL/api/files/call_05" \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+**Request payload:** none. **Path:** `name` from the file list (URL-encoded).
+
+**200 OK**
+
+```json
+{ "ok": true, "message": "Deleted" }
+```
+
+| Status | Response |
+|---|---|
+| 404 | `{"detail": "File not found"}` (already deleted, or never existed) |
+| 409 | `{"detail": "The file is in use. Try again in a moment"}` |
+
+- Works for every status: `queued`, `processing`, `completed` and `failed`.
+- If the file is being processed right now, the processing is stopped first (this can take up to 30 seconds), the file is deleted, and the backend carries on with the next waiting file. Use a timeout of at least 60 seconds.
+- After success, remove the row at once and refresh the list. Close the transcript viewer or audio player if it shows this file.
+- The name can be uploaded again afterwards.
+
 ---
 
 ## 8. Status and Progress
@@ -447,7 +522,8 @@ curl "$BASE_URL/api/status" \
   "current_file": "call_01.mp3",
   "chunk_current": 2,
   "chunk_total": 6,
-  "notice": null
+  "notice": null,
+  "paused": false
 }
 ```
 
@@ -461,13 +537,16 @@ curl "$BASE_URL/api/status" \
   "current_file": null,
   "chunk_current": null,
   "chunk_total": null,
-  "notice": null
+  "notice": null,
+  "paused": false
 }
 ```
 
 After a run, `log_line_count` keeps that run's line count.
 
 **`notice`** is `null` normally. It holds a message when the processor stopped by itself, for example `"Processing stopped unexpectedly (exit code 1)"`. The backend then starts it again on its own, up to 3 times within 10 minutes. After that it gives up and `notice` says `"Processing keeps stopping. Check the log, then press Start."` and `running` is `false`. Show `notice` in a banner. It is cleared when processing starts again.
+
+**`paused`** is `true` after the user pressed Stop, until Start or Process is pressed. While paused, uploads are not processed. Show "Processing is stopped" with a Start button. It is `false` after a restart of the server, and processing then starts by itself if files are waiting.
 
 | `stage` | Suggested label |
 |---|---|
@@ -482,6 +561,8 @@ After a run, `log_line_count` keeps that run's line count.
 
 - Poll about every 1.5 seconds while running.
 - Chunk numbers restart between `transcribing` and `formatting`, so show progress per stage.
+- While `transcribing`, the chunk number moves in steps (for example 8, 16, 24 of 59), because several chunks are transcribed together. Do not expect every number. Use `chunk_current / chunk_total` for the bar and do not treat a pause between steps as stuck.
+- Speed depends on the machine: with a GPU a 24 minute call takes a few minutes; on a CPU-only server it can take much longer. Do not show a "taking too long" error because of time alone. Show an error only when `running` turns `false` unexpectedly or `notice` is set.
 - Short stages may be missed between polls.
 - `running` stays `true` while waiting for new files. To know whether a file finished, check the file list.
 
@@ -682,6 +763,10 @@ The `?access_token=` form works **only** on this endpoint. The token ends up in 
 
 ## 12. Connecting the Frontend to the Backend
 
+> **Slow or lossy connection** (dev tunnel, mobile data, far server): big JSON answers are gzip-compressed by the server (the browser does this on its own, no code needed): the file list is about 7 times smaller and a transcript about 4 times. Keep requests few: one polling request at a time, status every 3 s and files every 10 s when the last request took over 2 seconds, and never start a new poll while the previous one is still waiting. Large uploads must use the chunked upload (section 4a).
+>
+> **Timeouts:** the backend answers in milliseconds, so a "request timed out" almost always comes from the network in between, most often a VS Code / Microsoft dev tunnel (2 to 4 seconds per request and some requests lost). Test against `localhost` or the real server. In the client, retry `GET` requests once after a timeout, and give `DELETE .../files/{name}` and `POST .../process` a timeout of at least 60 seconds.
+
 **What the backend is:** a FastAPI app (`backend.py`). It runs `main5.py`, which transcribes the audio in `voices/` and writes results to `DocFiles/`. The frontend only calls the APIs above. It never reads those folders.
 
 **Start the backend** (from the project folder):
@@ -755,6 +840,7 @@ export interface StatusResponse {
   chunk_current: number | null
   chunk_total: number | null
   notice: string | null      // set when processing stopped by itself
+  paused: boolean            // user pressed Stop: uploads wait until Start
 }
 
 export interface LogResponse { text: string; line_count: number }
@@ -792,7 +878,7 @@ export interface TranscriptResponse {
 
 ---
 
-## 14. API Client (all 17 endpoints)
+## 14. API Client (all 19 endpoints)
 
 Save as `src/api/backend.ts`. It handles the token, timeouts, error messages and downloads.
 
@@ -881,6 +967,17 @@ export const api = {
   retry: (name: string) =>
     request<UploadResponse>(`/api/files/${enc(name)}/retry`, { method: 'POST' }),
 
+  // Process this file now (stops the running one) or, with now=false, next.
+  // Stopping and loading the models again is slow, so allow 90 s.
+  process: (name: string, now = true) =>
+    request<ActionResponse>(
+      `/api/files/${enc(name)}/process?now=${now}`, { method: 'POST' }, 90000),
+
+  // Deletes audio + transcript for good. Ask the user first.
+  // A running file is stopped first, which can take a while.
+  deleteFile: (name: string) =>
+    request<ActionResponse>(`/api/files/${enc(name)}`, { method: 'DELETE' }, 90000),
+
   start: () => request<ActionResponse>('/api/start', { method: 'POST' }),
   stop: () => request<ActionResponse>('/api/stop', { method: 'POST' }, 30000),
   status: () => request<StatusResponse>('/api/status'),
@@ -938,7 +1035,7 @@ const [connected, setConnected] = useState(false)
 | What | How often | Notes |
 |---|---|---|
 | `api.status()` | every 1.5 s while `running`, every 5 s otherwise | |
-| `api.files()` | every 5 s | Also call it right after upload, retry, start and stop |
+| `api.files()` | every 5 s | Also call it right after upload, retry, process, delete, start and stop |
 | `api.log()` | only when `status.log_line_count` changes | Replace the whole text, don't append |
 
 - Use a self-scheduling `setTimeout`, not `setInterval`, so a new request never starts before the previous one ends.
@@ -968,10 +1065,10 @@ const [connected, setConnected] = useState(false)
 
 | `status` | Badge | Actions |
 |---|---|---|
-| `queued` | Waiting | none |
-| `processing` | Processing | none |
-| `completed` | Done | View, Download |
-| `failed` | Failed | Retry (if `can_retry`), View error (if `has_transcript`) |
+| `queued` | Waiting | Process now (when another file is processing), Delete |
+| `processing` | Processing | Delete (stops it first) |
+| `completed` | Done | View, Download, Play, Delete |
+| `failed` | Failed | Retry (if `can_retry`), Process now, View error (if `has_transcript`), Delete |
 
 ---
 
@@ -983,14 +1080,16 @@ const [connected, setConnected] = useState(false)
 
 **2. Main page: header**
 - Connection indicator (from the last successful poll).
-- Start / Stop buttons (Start disabled while `running`, Stop disabled while not running).
+- Start / Stop buttons (Start disabled while `running`, Stop disabled while not running). Show a "Stopped" banner while `paused` is `true`.
 - Progress bar and stage label while `running`.
 
 **3. File list**
 - Table columns: name, file size (`size_bytes`, format as MB), time (`modified_at`, show in local time), status badge, actions.
 - Upload: a button and a drag-and-drop area. Accept `.mp3,.wav,.m4a,.flac,.ogg,.aac,.wma,.mp4,.m4v`. Check the size and type in the browser first, then show the server's `detail` message on 400, 409, 413 and 415. Upload several files by sending one request per file.
 - **Audio text rule:** `filename: null` and `has_audio: false` are normal for transcripts processed before audio was kept (the audio was deleted then). Do **not** show a warning like "Audio file no longer on the server" on every such row. Show nothing, or a light "No audio" label, and show a small speaker icon only when `has_audio` is `true`. Use `has_audio`, not `filename`, to decide.
-- After a successful upload, show a "Start" hint if `running` is `false`.
+- After a successful upload nothing else is needed: processing starts by itself. Only if `status.paused` is `true`, show "Processing is stopped. Press Start to process the queue."
+- **Stop / play other:** the header Stop button stops the processor (and pauses the queue). On a `queued` or `failed` row, a **Process now** button calls `api.process(name)`: it stops the running file and starts this one. Show a spinner on that row until `status.current_file` equals this file.
+- **Delete:** a trash button on every row. Show a confirm dialog ("Delete call_05 and its transcript? This cannot be undone."), then call `api.deleteFile(name)`, remove the row and refresh.
 - Empty state: "No files yet. Upload audio to begin."
 
 **4. Transcript viewer** (opens from View)
@@ -1130,6 +1229,10 @@ export function TranscriptPlayer(
 - [ ] Upload with `FormData`, no manual `Content-Type`, no timeout, error messages shown
 - [ ] Start and Stop check `ok`, and the buttons are disabled while the request runs
 - [ ] Retry button only when `can_retry` is true
+- [ ] Process-now button on queued/failed rows (`api.process`), with a spinner until `current_file` matches
+- [ ] Delete button on every row with a confirm dialog (`api.deleteFile`), and the viewer/player closes if it shows that file
+- [ ] "Stopped" banner when `status.paused` is true
+- [ ] Large uploads use the chunked upload (required behind a dev tunnel or proxy)
 - [ ] Transcript viewer handles `null` summary and conversation, and shows `error` for failed files
 - [ ] Download uses `fetch` with the token, not a plain link
 - [ ] Audio player uses `api.audioUrl(name)` and is shown only when `has_audio` is true

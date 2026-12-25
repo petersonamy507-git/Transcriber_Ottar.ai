@@ -8,10 +8,11 @@ from pathlib import Path
 # Configuration
 S3_BUCKET_PATH = "s3://transcriber-voice/"
 ENDPOINT_URL = "https://nyc3.digitaloceanspaces.com"
-LOCAL_VOICES_DIR = r"D:\Audio-2\voices"
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+LOCAL_VOICES_DIR = os.path.join(BASE_DIR, "voices")
 SYNC_INTERVAL_HOURS = 1
 SYNC_INTERVAL_SECONDS = SYNC_INTERVAL_HOURS * 3600  # Convert hours to seconds
-TRACKING_FILE = r"D:\Audio-2\s3_sync_tracking.json"
+TRACKING_FILE = os.path.join(BASE_DIR, "s3_sync_tracking.json")
 
 # Supported audio file extensions (S3 bucket contains only voice/audio files)
 AUDIO_EXTENSIONS = {'.mp3', '.wav', '.m4a', '.flac', '.ogg', '.aac', '.wma', '.mp4', '.m4v'}
