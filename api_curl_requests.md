@@ -246,7 +246,7 @@ curl -X POST "$BASE_URL/api/files" \
 
 ## 4a. Chunked Upload (large files)
 
-The file is cut into pieces (the server suggests 8 MB). Each piece is a separate short request. A piece that fails is sent again; the pieces already sent are kept, so nothing starts from zero. The file joins the queue only after `complete`.
+The file is cut into pieces (the server suggests 1 MB in `chunk_size`). Each piece is a separate short request. A piece that fails is sent again; the pieces already sent are kept, so nothing starts from zero. The file joins the queue only after `complete`.
 
 **1. Start** (`POST /api/uploads`)
 
@@ -262,11 +262,11 @@ curl -X POST "$BASE_URL/api/uploads"   -H "Authorization: Bearer $TOKEN"   -H "C
   "filename": "call_01.mp3",
   "size": 1483488,
   "received": 0,
-  "chunk_size": 8388608
+  "chunk_size": 1048576
 }
 ```
 
-`size` is the total size in bytes. The name and size are checked now, so a taken name or a too large file fails at once and not after hours.
+`size` is the total size in bytes. `chunk_size` is the piece size to send (1 MB by default, set by the server with `UPLOAD_CHUNK_MB`). **Always use this value, never a fixed size.** Some proxies and dev tunnels hold a whole piece before passing it on, so a big piece on a slow link times out before the server sees a single byte (the upload then shows `received: 0` for ever). The name and size are checked now, so a taken name or a too large file fails at once and not after hours.
 
 **2. Send each piece** (`PUT /api/uploads/{id}?offset=N`), raw bytes in the body
 
@@ -298,6 +298,8 @@ curl -X POST "$BASE_URL/api/uploads/5e9886f5e7d44171987285f36ab79b89/complete"  
 
 Send one piece at a time per upload. Different files can upload at the same time.
 
+**Stalls:** through a dev tunnel or a bad connection, about one request in three never gets an answer. In a test, the same 462 KB piece hung for 90 seconds, then went through in 5 seconds on the next try. So give each piece a **30 second timeout** and send it again (the code below does this). A long timeout makes the upload look stuck.
+
 **Client code** (add to `api` in section 14; it needs `request` and `authHeaders`, and also works with a progress callback):
 
 ```ts
@@ -322,15 +324,22 @@ async function uploadLarge(
       session = await request<UploadSession>(
         `${base}?offset=${session.received}`,
         { method: 'PUT', headers: { 'Content-Type': 'application/octet-stream' }, body: piece },
-        120000,
+        30000, // short: a stalled request must be cut and sent again, not waited for
       )
       failures = 0
       onProgress?.(session.received, file.size)
     } catch (e) {
-      // Network error, timeout, 400 or 409: ask the server where it is, then continue
-      if (++failures > 5) throw e
-      await new Promise((r) => setTimeout(r, 1000 * failures))
-      session = await request<UploadSession>(base)
+      // Network error, timeout, 400 or 409: ask the server where it is, then continue.
+      // On a bad link (tunnel, VPN) about one request in three stalls: retry many times.
+      if (++failures > 20) throw e
+      await new Promise((r) => setTimeout(r, Math.min(1000 * failures, 5000)))
+      try {
+        session = await request<UploadSession>(base, undefined, 15000)
+      } catch (err) {
+        // 404: the server forgot this upload (restart, cancelled, 24 h passed). Start again.
+        if (err instanceof ApiError && err.status === 404) return uploadLarge(file, onProgress)
+        /* anything else: try the piece again */
+      }
     }
   }
   return request<UploadResponse>(`${base}/complete`, { method: 'POST' })

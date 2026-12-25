@@ -35,7 +35,9 @@ from api_files import (
     _iso_time,
 )
 
-CHUNK_SIZE = 8 * 1024 * 1024            # the size the client should send
+# The size the client should send. A small piece finishes before a slow link or a proxy
+# (dev tunnel) gives up; a failed piece costs little to send again. Set UPLOAD_CHUNK_MB to change.
+CHUNK_SIZE = int(float(os.getenv("UPLOAD_CHUNK_MB", "1")) * 1024 * 1024)
 MAX_CHUNK_BYTES = 16 * 1024 * 1024      # a bigger piece is refused
 SESSION_SECONDS = 24 * 3600             # an unfinished upload is removed after this
 MAX_SESSIONS = int(os.getenv("MAX_UPLOAD_SESSIONS", "20"))
