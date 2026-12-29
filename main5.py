@@ -4,7 +4,7 @@ import warnings
 # TRANSFORMERS_CACHE is set in Windows and points to the folder that holds the
 # Whisper model. Removing it would download the model again, so only hide the warning.
 warnings.filterwarnings("ignore", message=".*TRANSFORMERS_CACHE.*")
-
+ 
 import openai
 import requests
 import torch
