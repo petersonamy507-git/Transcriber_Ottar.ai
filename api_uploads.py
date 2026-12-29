@@ -12,6 +12,7 @@ are kept.
   POST   /api/uploads/{id}/complete    finish: the file joins the queue
   DELETE /api/uploads/{id}             cancel and remove the partial file
 """
+import asyncio
 import os
 import threading
 import time
@@ -39,6 +40,8 @@ from api_files import (
 # (dev tunnel) gives up; a failed piece costs little to send again. Set UPLOAD_CHUNK_MB to change.
 CHUNK_SIZE = int(float(os.getenv("UPLOAD_CHUNK_MB", "1")) * 1024 * 1024)
 MAX_CHUNK_BYTES = 16 * 1024 * 1024      # a bigger piece is refused
+BODY_IDLE_SECONDS = float(os.getenv("UPLOAD_IDLE_SECONDS", "15"))  # no bytes for this long: piece is dropped
+LOCK_WAIT_SECONDS = BODY_IDLE_SECONDS + 5  # a retry waits this long for a stalled piece to let go
 SESSION_SECONDS = 24 * 3600             # an unfinished upload is removed after this
 MAX_SESSIONS = int(os.getenv("MAX_UPLOAD_SESSIONS", "20"))
 
@@ -162,8 +165,13 @@ def create_router(on_queued: Callable[[], None] | None = None) -> APIRouter:
     async def upload_chunk(upload_id: str, request: Request, offset: int):
         """Send one piece. `offset` must be the number of bytes already received."""
         session = _get(upload_id)
-        if not session.lock.acquire(blocking=False):
-            raise HTTPException(status_code=409, detail="Another piece of this upload is in progress")
+        # A piece that stalled on a bad link still holds the lock until it times out below.
+        # The retry waits for it instead of failing at once.
+        deadline = time.time() + LOCK_WAIT_SECONDS
+        while not session.lock.acquire(blocking=False):
+            if time.time() > deadline:
+                raise HTTPException(status_code=409, detail="Another piece of this upload is in progress")
+            await asyncio.sleep(0.2)
         try:
             if offset != session.received:
                 raise HTTPException(
@@ -183,7 +191,19 @@ def create_router(on_queued: Callable[[], None] | None = None) -> APIRouter:
                 try:
                     await run_in_threadpool(f.seek, offset)
                     await run_in_threadpool(f.truncate)  # drop leftovers of a failed try
-                    async for data in request.stream():
+                    stream = request.stream().__aiter__()
+                    while True:
+                        try:
+                            # No bytes for a while: the link is stuck. Give up on this piece,
+                            # so the upload is free for the retry.
+                            data = await asyncio.wait_for(stream.__anext__(), BODY_IDLE_SECONDS)
+                        except StopAsyncIteration:
+                            break
+                        except asyncio.TimeoutError:
+                            raise HTTPException(
+                                status_code=408,
+                                detail="No data received for a while. Send this piece again",
+                            )
                         written += len(data)
                         if written > MAX_CHUNK_BYTES or offset + written > session.size:
                             raise HTTPException(status_code=413, detail="Piece is too large")

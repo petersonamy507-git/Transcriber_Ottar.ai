@@ -1,6 +1,6 @@
 # Audio Transcription API: cURL Reference
 
-Everything needed to build the frontend, in this one file: all 19 endpoints with cURL, payloads, responses and errors (sections 1 to 11a), then connection setup, TypeScript types, a ready-made API client, polling logic, a screen-by-screen build guide, the audio player with word highlighting, and a checklist (sections 12 to 17).
+Everything needed to build the frontend, in this one file: all 20 endpoints with cURL, payloads, responses and errors (sections 1 to 11a), then connection setup, TypeScript types, a ready-made API client, polling logic, a screen-by-screen build guide, the audio player with word highlighting, and a checklist (sections 12 to 17).
 
 ---
 
@@ -50,6 +50,7 @@ TOKEN="paste-token-here"
 | 17 | DELETE | `/api/uploads/{id}` | Cancel the upload | Yes |
 | 18 | POST | `/api/files/{name}/process` | Process this file now (or next) and stop what is running | Yes |
 | 19 | DELETE | `/api/files/{name}` | Delete a file for good (audio and transcript) | Yes |
+| 20 | GET | `/api/overview` | Status + files (+ new log lines) in one request: poll this one | Yes |
 
 **Errors for every protected endpoint (3 to 19), when login is on:**
 
@@ -290,7 +291,8 @@ curl -X POST "$BASE_URL/api/uploads/5e9886f5e7d44171987285f36ab79b89/complete"  
 |---|---|
 | 400 | `File is empty`, an invalid name, or `Upload interrupted. Send this piece again` |
 | 404 | `Upload not found or expired. Start it again` (unfinished uploads expire after 24 hours, and a backend restart removes them) |
-| 409 | `Wrong offset. The server has N bytes; send from there` (read `received` and continue from it), `Another piece of this upload is in progress`, a taken name, or `Not all data has arrived` on complete |
+| 408 | `No data received for a while. Send this piece again`: the piece stalled on the link for 15 s and the server dropped it. Send the same piece again. |
+| 409 | `Wrong offset. The server has N bytes; send from there` (read `received` and continue from it), `Another piece of this upload is in progress` (a retry first waits up to 20 s for a stalled piece to be dropped; if it still comes, wait a few seconds and retry), a taken name, or `Not all data has arrived` on complete |
 | 413 | `File is too large`, or a piece over 16 MB, or more bytes than the declared size |
 | 415 | Unsupported file type |
 | 503 | Too many uploads in progress. Wait for `Retry-After` seconds |
@@ -597,9 +599,35 @@ curl "$BASE_URL/api/log" \
 
 Before the first run: `{"text": "", "line_count": 0}`
 
-- Returns the **newest 5000 lines** each time (older lines are dropped on the server to save memory): replace the displayed text, don't append. `line_count` still counts every line since the run started, so it keeps growing.
-- Fetch it only when `log_line_count` changes. Reset your saved count when a new run starts.
+- Without parameters it returns the **newest 5000 lines** (older lines are dropped on the server to save memory). `line_count` counts every line since the run started, so it keeps growing.
+- **Only the news:** `GET /api/log?since=<line_count you got last>&epoch=<epoch you got last>` returns just the new lines. Look at `reset` in the answer: `false` = append `text` to what you show (if `text` is empty there is nothing new); `true` = replace everything with `text` (first call, a new run started, or you were away so long that lines were dropped). Always store the `line_count` and `epoch` of the latest answer.
+- Fetch it only when `log_line_count` changes.
 - Show it as plain text (`white-space: pre-wrap`).
+
+---
+
+## 9a. Overview: status + files + log in ONE request (endpoint 20)
+
+Polling three endpoints means three requests every cycle. On a slow link each one can stall. This returns all three together.
+
+```bash
+curl "$BASE_URL/api/overview"                          -H "Authorization: Bearer $TOKEN"   # status + files
+curl "$BASE_URL/api/overview?log_since=120&log_epoch=1" -H "Authorization: Bearer $TOKEN"   # + the new log lines
+```
+
+**200 OK**
+
+```json
+{
+  "status": { "running": true, "paused": false, "stage": "transcribing", "current_file": "call_01.mp3", "chunk_current": 16, "chunk_total": 59, "log_line_count": 124, "notice": null },
+  "files":  { "files": [ { "name": "call_01", "status": "processing", "...": "same as GET /api/files" } ], "total": 1 },
+  "log":    { "text": "line 121\nline 122", "line_count": 124, "reset": false, "epoch": 1 }
+}
+```
+
+- `log` is `null` unless you send `log_since` (use `log_since=0` the first time). `log_epoch` is optional but recommended.
+- `status` and `files` are exactly what `/api/status` and `/api/files` return.
+- **Poll only this one endpoint** (every 2 s while running, every 5 s otherwise). Keep `/api/status` and `/api/files` for one-off refreshes.
 
 ---
 
@@ -1043,9 +1071,12 @@ const [connected, setConnected] = useState(false)
 
 | What | How often | Notes |
 |---|---|---|
-| `api.status()` | every 1.5 s while `running`, every 5 s otherwise | |
-| `api.files()` | every 5 s | Also call it right after upload, retry, process, delete, start and stop |
-| `api.log()` | only when `status.log_line_count` changes | Replace the whole text, don't append |
+| **`GET /api/overview?log_since=N&log_epoch=E`** (recommended) | every 2 s while `running`, every 5 s otherwise | One request replaces the three below. Use `reset` to append or replace the log. Also call it right after upload, retry, process, delete, start and stop |
+| `api.status()` | every 1.5 s while `running`, every 5 s otherwise | Only if you do not use the overview |
+| `api.files()` | every 5 s | Only if you do not use the overview |
+| `api.log()` | only when `status.log_line_count` changes | Use `?since=&epoch=` to get only the new lines |
+
+**Why this matters:** every request on a slow link (VPN, dev tunnel) takes seconds and some never answer. Three polls per second plus an upload means the upload piece waits in the same queue as the polls. Poll once per cycle, never in parallel, and pause polling while a piece is uploading if the link is slow.
 
 - Use a self-scheduling `setTimeout`, not `setInterval`, so a new request never starts before the previous one ends.
 - Stop all polling when the tab is hidden (`document.visibilityState`) and resume when it is visible again.

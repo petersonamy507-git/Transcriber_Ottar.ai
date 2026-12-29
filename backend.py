@@ -49,6 +49,7 @@ api_uploads.clean_stale_parts()
 MAX_LOG_LINES = int(os.getenv("MAX_LOG_LINES", "5000"))
 _log_lines: deque[str] = deque(maxlen=MAX_LOG_LINES)
 _log_total = 0
+_log_epoch = 0  # changes when the log is cleared (a fresh Start), so clients know to reload it
 # If the processor dies by itself it is started again, at most this many times
 # within RESTART_WINDOW seconds, waiting longer before each try.
 MAX_AUTO_RESTARTS = int(os.getenv("MAX_AUTO_RESTARTS", "3"))
@@ -347,6 +348,10 @@ class StatusResponse(BaseModel):
 class LogResponse(BaseModel):
     text: str
     line_count: int
+    # With ?since=N: reset=false means `text` holds only the lines after N, to be appended.
+    # reset=true means `text` is the whole log and replaces what the client has.
+    reset: bool = True
+    epoch: int = 0  # pass it back as ?epoch=, so a cleared log is noticed
 
 
 @app.post("/api/start", response_model=StartResponse, dependencies=PROTECTED)
@@ -359,13 +364,14 @@ def api_start():
 
 
 def _start_process(clear_log: bool = True) -> StartResponse:
-    global _process_handle, _running, _stop_requested, _log_total, _notice
+    global _process_handle, _running, _stop_requested, _log_total, _log_epoch, _notice
     with _lock:
         if _running and _process_handle is not None and _process_handle.poll() is None:
             return StartResponse(ok=True, message="Already running")
         if clear_log:
             _log_lines.clear()
             _log_total = 0
+            _log_epoch += 1
             _restart_times.clear()
         _notice = None
         _progress.update(_idle_progress("loading"))
@@ -415,9 +421,7 @@ def api_stop():
     return StopResponse(ok=True, message="Stop requested")
 
 
-@app.get("/api/status", response_model=StatusResponse, dependencies=PROTECTED)
-def api_status():
-    """Return whether the processor is running and current log line count."""
+def _status() -> StatusResponse:
     with _lock:
         n = _log_total
         running = _running
@@ -426,13 +430,48 @@ def api_status():
     return StatusResponse(running=running, log_line_count=n, notice=notice, paused=_paused, **progress)
 
 
-@app.get("/api/log", response_model=LogResponse, dependencies=PROTECTED)
-def api_log():
-    """Return the log (the newest MAX_LOG_LINES lines, joined)."""
+def _log_view(since: int | None, epoch: int | None) -> LogResponse:
+    """The whole log, or only the lines after `since` when the client has the rest."""
     with _lock:
-        text = "\n".join(_log_lines)
-        n = _log_total
-    return LogResponse(text=text, line_count=n)
+        total, current_epoch, kept = _log_total, _log_epoch, len(_log_lines)
+        first = total - kept  # number of the oldest line still held
+        # Only the news can be sent when the client is on the same log and has not
+        # missed lines that were already dropped.
+        if since is not None and (epoch is None or epoch == current_epoch) and first <= since <= total:
+            lines = list(_log_lines)[since - first:]
+            return LogResponse(text="\n".join(lines), line_count=total, reset=False, epoch=current_epoch)
+        return LogResponse(text="\n".join(_log_lines), line_count=total, reset=True, epoch=current_epoch)
+
+
+@app.get("/api/status", response_model=StatusResponse, dependencies=PROTECTED)
+def api_status():
+    """Return whether the processor is running and current log line count."""
+    return _status()
+
+
+@app.get("/api/log", response_model=LogResponse, dependencies=PROTECTED)
+def api_log(since: int | None = None, epoch: int | None = None):
+    """Return the log (the newest MAX_LOG_LINES lines, joined).
+    With ?since=<line_count you already have>&epoch=<epoch you got> only the new lines are sent."""
+    return _log_view(since, epoch)
+
+
+class OverviewResponse(BaseModel):
+    status: StatusResponse
+    files: api_files.FileListResponse
+    log: LogResponse | None = None  # only when log_since is given
+
+
+@app.get("/api/overview", response_model=OverviewResponse, dependencies=PROTECTED)
+def api_overview(log_since: int | None = None, log_epoch: int | None = None):
+    """Status, file list and (optionally) the new log lines in ONE request.
+    Poll this instead of /api/status + /api/files + /api/log: three times fewer requests,
+    which matters on a slow or lossy link (VPN, dev tunnel, mobile data)."""
+    return OverviewResponse(
+        status=_status(),
+        files=api_files.list_files(_current_file()),
+        log=_log_view(log_since, log_epoch) if log_since is not None else None,
+    )
 
 
 @app.get("/api/health")

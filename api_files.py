@@ -215,6 +215,27 @@ def _file_info(name: str, current_file: str | None, folders: dict) -> FileInfo:
     )
 
 
+def list_files(current: str | None) -> FileListResponse:
+    """All waiting, processing and processed files. `current` is the file being processed."""
+    folders = {
+        "voices": _list_dir(VOICES_DIR, AUDIO_EXTENSIONS),
+        "failed_audio": _list_dir(FAILED_DIR, AUDIO_EXTENSIONS),
+        "reports": _list_dir(FAILED_DIR, (".txt",)),
+        "docs": _list_dir(DOCFILES_DIR, (".txt",)),
+        "archive": _list_dir(ARCHIVE_DIR, AUDIO_EXTENSIONS),
+    }
+    files = []
+    # Audio kept in voices_done only belongs to a file that has a transcript.
+    # Without one it is not part of the queue, so it is not listed.
+    names = set().union(*(v for k, v in folders.items() if k != "archive"))
+    for name in sorted(names, key=str.lower):
+        try:
+            files.append(_file_info(name, current, folders))
+        except (FileNotFoundError, TypeError):
+            continue  # main5.py moved or deleted it while we were reading
+    return FileListResponse(files=files, total=len(files))
+
+
 def _find_audio(name: str) -> str | None:
     """Path of the audio for this name, wherever it is kept."""
     for folder in (VOICES_DIR, ARCHIVE_DIR, FAILED_DIR):
@@ -341,24 +362,7 @@ def create_router(get_current_file: Callable[[], str | None], hooks: Hooks | Non
     @router.get("/api/files", response_model=FileListResponse)
     def api_list_files():
         """List waiting, processing and processed files."""
-        folders = {
-            "voices": _list_dir(VOICES_DIR, AUDIO_EXTENSIONS),
-            "failed_audio": _list_dir(FAILED_DIR, AUDIO_EXTENSIONS),
-            "reports": _list_dir(FAILED_DIR, (".txt",)),
-            "docs": _list_dir(DOCFILES_DIR, (".txt",)),
-            "archive": _list_dir(ARCHIVE_DIR, AUDIO_EXTENSIONS),
-        }
-        current = get_current_file()
-        files = []
-        # Audio kept in voices_done only belongs to a file that has a transcript.
-        # Without one it is not part of the queue, so it is not listed.
-        names = set().union(*(v for k, v in folders.items() if k != "archive"))
-        for name in sorted(names, key=str.lower):
-            try:
-                files.append(_file_info(name, current, folders))
-            except (FileNotFoundError, TypeError):
-                continue  # main5.py moved or deleted it while we were reading
-        return FileListResponse(files=files, total=len(files))
+        return list_files(get_current_file())
 
     @router.post("/api/files", response_model=UploadResponse, status_code=201)
     def api_upload_file(request: Request, file: UploadFile = File(...)):
