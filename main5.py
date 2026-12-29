@@ -469,7 +469,17 @@ def process_audio_file(audio_path, output_buffer):
     print(f"\n{'='*80}")
     print(f"Processing: {audio_filename}")
     print(f"{'='*80}\n")
-    
+
+    # How long each stage takes, printed at the end: shows where the time goes
+    file_started = t_last = time.time()
+    stage_times = []
+
+    def mark(label):
+        nonlocal t_last
+        now = time.time()
+        stage_times.append((label, now - t_last))
+        t_last = now
+
     try:
         # Check if file exists
         if not os.path.exists(audio_path):
@@ -502,6 +512,7 @@ def process_audio_file(audio_path, output_buffer):
         print(f"Sample rate: {sr} Hz")
         print(f"Number of chunks: {num_chunks}\n")
         
+        mark("loading audio")
         # Step 1: Transcribe all chunks to get full text (without timestamps first)
         print(f"[  Transcription  ] Transcribing {num_chunks} chunk(s)...")
         full_transcription_text_parts = []
@@ -537,7 +548,8 @@ def process_audio_file(audio_path, output_buffer):
 
         # Combine all chunks into full transcription text
         final_transcription_text = " ".join(full_transcription_text_parts)
-        
+        mark("speech to text")
+
         # Step 2: Use WhisperX alignment to get accurate word-level timestamps
         if alignment_model_loaded and model_a is not None:
             try:
@@ -632,6 +644,7 @@ def process_audio_file(audio_path, output_buffer):
             else:
                 final_transcription = final_transcription_text
         
+        mark("word timestamps")
         # Print the transcription
         output_buffer.write("[  Full Transcription  ]\n")
         output_buffer.write(final_transcription + "\n\n")
@@ -718,6 +731,7 @@ def process_audio_file(audio_path, output_buffer):
             except AIStepError as e:
                 ai_error = str(e)
 
+        mark("AI formatting and summary")
         if final_summary:
             output_buffer.write("\n" + "="*50 + "\n")
             output_buffer.write("[  FINAL SUMMARY  ]\n")
@@ -751,6 +765,9 @@ def process_audio_file(audio_path, output_buffer):
         output_buffer.write(f"Completed processing: {audio_filename}\n")
         output_buffer.write(f"{'='*80}\n\n")
         
+        mark("saving results")
+        total = time.time() - file_started
+        print("[  Timing  ] " + " | ".join(f"{label} {secs:.0f}s" for label, secs in stage_times) + f" | total {total:.0f}s")
         print(f"\n{'='*80}")
         print(f"Completed processing: {audio_filename}")
         print(f"{'='*80}\n")

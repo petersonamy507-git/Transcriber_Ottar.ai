@@ -11,6 +11,7 @@ import os
 import re
 import shutil
 import threading
+import time
 import uuid
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -19,6 +20,8 @@ from typing import Callable
 from fastapi import APIRouter, File, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
+
+import timings
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 VOICES_DIR = os.path.join(SCRIPT_DIR, "voices")
@@ -60,6 +63,13 @@ class FileInfo(BaseModel):
     has_transcript: bool
     can_retry: bool = False
     has_audio: bool = False  # true: GET /api/files/{name}/audio can play it
+    # Times (null when unknown, e.g. a file processed before times were recorded).
+    queued_at: str | None = None    # when it joined the queue
+    started_at: str | None = None   # when processing began
+    finished_at: str | None = None  # when it finished (completed or failed)
+    wait_seconds: float | None = None     # time spent waiting in the queue (still counting while queued)
+    process_seconds: float | None = None  # time spent processing (still counting while processing)
+    total_seconds: float | None = None    # queued to finished: only when finished
 
 
 class FileListResponse(BaseModel):
@@ -180,7 +190,47 @@ def requeue_failed(name: str) -> str:
             raise HTTPException(status_code=409, detail="The audio is gone. Upload it again")
         # Remove the report last: main5.py skips the file while it exists
         os.remove(report)
+        timings.mark_queued(name)  # a retry starts its times again
     return queued
+
+
+def _times(name: str, status: str, mtime: float) -> dict:
+    """Queued / processing / total times of a file, from the record kept by timings.py."""
+    now = time.time()
+    rec = timings.get(name)
+    queued, started, finished = rec.get("queued"), rec.get("started"), rec.get("finished")
+    if status == "queued":
+        started = finished = None  # waiting (again): an earlier, interrupted start does not count
+    elif status == "processing":
+        finished = None
+    elif finished is None:
+        finished = mtime  # done before times were recorded: only the finish time is known
+    if queued is None and status in ("queued", "processing"):
+        queued = mtime  # put in the folder by hand: the file's own time is the best guess
+
+    wait = process = total = None
+    if queued is not None:
+        if status == "queued":
+            wait = now - queued
+        elif started is not None:
+            wait = max(0.0, started - queued)
+    if started is not None:
+        if status == "processing":
+            process = now - started
+        elif finished is not None:
+            process = max(0.0, finished - started)
+    if status in ("completed", "failed") and None not in (queued, started, finished):
+        total = max(0.0, finished - queued)
+
+    def iso(t):
+        return _iso_time(t) if t is not None else None
+
+    return dict(
+        queued_at=iso(queued), started_at=iso(started), finished_at=iso(finished),
+        wait_seconds=round(wait, 1) if wait is not None else None,
+        process_seconds=round(process, 1) if process is not None else None,
+        total_seconds=round(total, 1) if total is not None else None,
+    )
 
 
 def _file_info(name: str, current_file: str | None, folders: dict) -> FileInfo:
@@ -203,7 +253,9 @@ def _file_info(name: str, current_file: str | None, folders: dict) -> FileInfo:
 
     filename = os.path.basename(audio_path) if audio_path else None
     stat = os.stat(text_path or audio_path)
+    times = _times(name, status, stat.st_mtime)
     return FileInfo(
+        **times,
         can_retry=can_retry,
         name=name,
         filename=filename,
@@ -280,6 +332,7 @@ def publish_upload(temp_path: str, name: str, filename: str, reserved: set[str] 
                 detail=f"A file named '{name}' already exists. Rename the file and try again",
             )
         os.rename(temp_path, os.path.join(VOICES_DIR, filename))
+        timings.mark_queued(name)
 
 
 def _get_transcript_path(name: str) -> str:
@@ -470,6 +523,7 @@ def create_router(get_current_file: Callable[[], str | None], hooks: Hooks | Non
                 except OSError:
                     raise HTTPException(status_code=409, detail="The file is in use. Try again in a moment")
                 _error_cache.pop(path, None)
+        timings.forget(name)
         hooks.queue_changed()  # the processor goes on with the next waiting file
         return ActionResponse(ok=True, message="Deleted")
 

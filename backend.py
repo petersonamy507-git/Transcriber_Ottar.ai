@@ -28,6 +28,7 @@ load_env()  # before the imports below, which read their settings when imported
 import api_auth
 import api_files
 import api_uploads
+import timings
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 MAIN5_PATH = os.path.join(SCRIPT_DIR, "main5.py")
@@ -83,10 +84,14 @@ def _update_progress(line: str) -> None:
     if line.startswith("Processing: "):
         _progress.update(_idle_progress("preparing"))
         _progress["current_file"] = line[len("Processing: "):].strip()
+        timings.mark_started(os.path.splitext(_progress["current_file"])[0])
         return
     if line.startswith(
         ("[  Status  ]", "[  Failed  ]", "Output saved to:", "[  Error  ] Failed to process")
     ):
+        # The file is done (or failed): note when. A "[  Status  ]" line is not about a file.
+        if _progress["current_file"] and not line.startswith("[  Status  ]"):
+            timings.mark_finished(os.path.splitext(_progress["current_file"])[0])
         _progress.update(_idle_progress())
         return
     if _progress["current_file"] is None:
@@ -343,6 +348,7 @@ class StatusResponse(BaseModel):
     chunk_total: int | None
     notice: str | None = None  # set when processing stopped by itself or keeps failing
     paused: bool = False  # the user pressed Stop: uploads wait until Start is pressed
+    percent: int | None = None  # how much of the current file is done (0 to 99), null when idle
 
 
 class LogResponse(BaseModel):
@@ -421,13 +427,35 @@ def api_stop():
     return StopResponse(ok=True, message="Stop requested")
 
 
+# Share of the whole job that each stage covers (percent from, to). An estimate: the real
+# split depends on the machine. Stages with chunk counts move smoothly inside their share.
+_STAGE_SHARE = {
+    "loading": (0, 5), "preparing": (5, 8), "transcribing": (8, 70), "aligning": (70, 78),
+    "formatting": (78, 92), "summarizing": (92, 97), "saving": (97, 99),
+}
+
+
+def _percent(progress: dict) -> int | None:
+    """How much of the current file is done, 0 to 99. None when nothing is being processed."""
+    share = _STAGE_SHARE.get(progress["stage"])
+    if share is None or progress["current_file"] is None:
+        return None
+    start, end = share
+    cur, total = progress["chunk_current"], progress["chunk_total"]
+    done = min(1.0, max(0.0, (cur - 1) / total)) if cur and total else 0.0  # chunk N is still running
+    return int(start + (end - start) * done)
+
+
 def _status() -> StatusResponse:
     with _lock:
         n = _log_total
         running = _running
         notice = _notice
         progress = dict(_progress) if running else _idle_progress()
-    return StatusResponse(running=running, log_line_count=n, notice=notice, paused=_paused, **progress)
+    return StatusResponse(
+        running=running, log_line_count=n, notice=notice, paused=_paused,
+        percent=_percent(progress), **progress,
+    )
 
 
 def _log_view(since: int | None, epoch: int | None) -> LogResponse:
